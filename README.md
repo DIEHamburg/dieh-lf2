@@ -1,4 +1,4 @@
-# AW.WebTemplate
+# DIEH GmbH LF2
 ## Service
 ### Enviroment Variables (.env)
 - DB_HOST // Databse host
