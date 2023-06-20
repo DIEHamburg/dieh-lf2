@@ -1,0 +1,25 @@
+/* 
+    Here you define only the colors for the lightmode
+*/
+
+/* 
+    Objects
+*/
+body {
+    background-color: #e3e3e3;
+}
+header {
+    background-color: lightcoral;
+    color: whitesmoke;
+}
+footer {
+    background-color: lightskyblue;
+    color: whitesmoke;
+}
+/* 
+    Classes
+*/
+
+/* 
+    IDs
+*/

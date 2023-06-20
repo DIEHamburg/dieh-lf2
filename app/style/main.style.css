@@ -1,0 +1,27 @@
+/* 
+    Here you can define css classes! You define colors in the "lightmode.style.css" or the "darkmode.style.css"
+*/
+
+/* 
+    Objects
+*/
+* {
+    text-align: center;
+    font-family: "Verdana"
+}
+body {
+    margin: 0px;
+}
+header {
+    width: 100%;
+}
+footer {
+    width: 100%;
+}
+/* 
+    Classes
+*/
+
+/* 
+    IDs
+*/

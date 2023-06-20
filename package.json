@@ -1,0 +1,32 @@
+{
+  "name": "aw.webtemplate",
+  "version": "1.0.0",
+  "description": "-",
+  "main": "start.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/flowtheone/BuyingList.git"
+  },
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/flowtheone/BuyingList/issues"
+  },
+  "homepage": "https://github.com/flowtheone/BuyingList#readme",
+  "dependencies": {
+    "bcrypt": "^5.1.0",
+    "bcryptjs": "^2.4.3",
+    "body-parser": "^1.20.2",
+    "cors": "^2.8.5",
+    "express": "^4.18.2",
+    "fs": "^0.0.1-security",
+    "jsonwebtoken": "^9.0.0",
+    "mariadb": "^3.1.2",
+    "mysql2": "^3.3.4",
+    "url": "^0.11.1",
+    "uuid": "^9.0.0"
+  }
+}

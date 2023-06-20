@@ -1,0 +1,26 @@
+/* 
+    Here you define only the colors for the darkmode
+*/
+
+/* 
+    Objects
+*/
+body {
+    background-color: #171717;
+    color: whitesmoke;
+}
+header {
+    background-color: darkred;
+    color: whitesmoke;
+}
+footer {
+    background-color: darkblue;
+    color: whitesmoke;
+}
+/* 
+    Classes
+*/
+
+/* 
+    IDs
+*/

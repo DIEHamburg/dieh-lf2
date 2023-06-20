@@ -1,0 +1,87 @@
+async function postRequest(data, path){
+    let url     = 'http://localhost:433/api' + path,
+        options = {
+            method: 'POST',
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(data),
+        };
+    let response = await fetch(url, options),
+        output   = await response.json();
+
+    output.status = response.status;
+    return output;
+}
+
+async function updateRequest(data, path){
+    let url     = 'http://localhost:433/api' + path,
+        options = {
+            method: 'PUT',
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(data),
+        };
+    let response = await fetch(url, options),
+        output   = await response.json();
+
+    output.status = response.status;
+    return output;
+}
+
+async function getRequest(path, filter){
+    let url     = 'http://localhost:433/api' + path,
+        cookieArr = document.cookie.split("; "),
+        token;
+
+        cookieArr.forEach(e => {
+            if (e.startsWith("token=")) {
+                // return e.slice(6)
+                token = e.slice(6)
+            }
+        });
+
+    token   = "token " + token;
+    if (filter.length <= 0) {
+        // url = url + "/0";
+    } else {
+        url = url + "/" + filter;
+    }
+
+    let options = {
+            method: 'GET',
+            headers: {
+                "Content-Type": "application/json",
+                "authorization": token
+            },
+        },
+        response = await fetch(url, options),
+        output   = await response.json();
+
+    output.status = response.status;
+    return output;
+}
+
+async function deleteRequest(path) {
+    let url     = 'http://localhost:433/api' + path,
+        cookieArr = document.cookie.split("; "),
+        token;
+
+        cookieArr.forEach(e => {
+            if (e.startsWith("token=")) {
+                // return e.slice(6)
+                token = e.slice(6)
+            }
+        });
+        token   = "token " + token;
+
+    let options = {
+            method: 'DELETE',
+            headers: {
+                "Content-Type": "application/json",
+                "authorization": token
+            }
+        };
+    let response = await fetch(url, options),
+        output   = await response.json();
+
+    output.status = response.status;
+    return output;
+}
