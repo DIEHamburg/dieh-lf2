@@ -31,22 +31,13 @@ footer {
 /* 
     Classes
 */
+
+/* Login & Registration */
 .logRegDiv {
     width: auto;
-    margin-left: 30%;
-    margin-right: 30%;
-    padding: 2rem;
-    border-radius: 0.5rem;
-}
-
-
-/* Login & Registration */
-.logRegDialog {
-    width: auto;
     margin-left: 25%;
     margin-right: 25%;
     padding: 2rem;
-    border: none;
     border-radius: 0.5rem;
 }
 .inputLogReg {
@@ -82,11 +73,6 @@ footer {
 }
 
 
-/* 
-    IDs
-*/
-
-/* Header Config */
 /* Login & Registration */
 .logRegDialog {
     width: auto;
@@ -106,12 +92,16 @@ footer {
     outline: none;
     border-bottom: 1px solid;
 }
-
 /* Button Settings */
 .buttonMain {
     border: none;
     font-size: larger; 
 }
+/* 
+    IDs
+*/
+
+
 #headerBar a{
     font-size: 14pt;
     text-transform: capitalize;
