@@ -9,7 +9,7 @@ body {
     background-color: #e3e3e3;
 }
 header {
-    background-color: lightcoral;
+    background-color: white;
     color: whitesmoke;
 }
 footer {
@@ -23,3 +23,11 @@ footer {
 /* 
     IDs
 */
+
+/* Header */
+#headerBar a{
+    color: rgb(0, 0, 0);
+}
+#icons a{
+    color: black;
+}

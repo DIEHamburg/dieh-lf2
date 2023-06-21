@@ -13,7 +13,17 @@ body {
     margin: 0px;
 }
 header {
-    width: 100%;
+    border-radius: 0px 0px 12px 12px;
+    position: sticky;
+    top:0; right: 0; left: 0;
+    width: auto;
+    padding: 2rem;
+    margin: 0px;
+    margin-bottom: 4%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    box-shadow: 0 .7rem 1rem rgb(0, 0, 0, .1);
 }
 footer {
     width: 100%;
@@ -25,3 +35,16 @@ footer {
 /* 
     IDs
 */
+
+#headerBar a{
+    font-size: 14pt;
+    text-transform: capitalize;
+    text-decoration: none;
+    padding: 0 3rem;
+}
+
+#icons a{
+    font-size: 14pt;
+    margin-left: 3rem;
+    text-decoration: none;
+}
