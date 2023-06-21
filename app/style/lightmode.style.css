@@ -11,6 +11,7 @@ body {
 header {
     background-color: white;
     color: whitesmoke;
+    box-shadow: 0 .7rem 1rem rgb(0, 0, 0, .1);
 }
 footer {
     background-color: lightskyblue;
@@ -19,6 +20,13 @@ footer {
 /* 
     Classes
 */
+.shadow{
+    box-shadow: 0 .7rem 1rem rgb(0, 0, 0, .1);
+}
+
+.logRegDiv {
+    background-color: white;
+}
 
 /* 
     IDs

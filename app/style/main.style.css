@@ -23,7 +23,6 @@ header {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    box-shadow: 0 .7rem 1rem rgb(0, 0, 0, .1);
 }
 footer {
     width: 100%;
@@ -31,6 +30,14 @@ footer {
 /* 
     Classes
 */
+.logRegDiv {
+    width: auto;
+    margin-left: 30%;
+    margin-right: 30%;
+    padding: 2rem;
+    border-radius: 0.5rem;
+}
+
 
 /* 
     IDs
