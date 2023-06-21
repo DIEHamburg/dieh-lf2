@@ -23,8 +23,8 @@ router.post('/register', userMiddleware.validateRegister, (req, res, next) => {
                     message: err.sqlMessage,
                 });
             }
-            db.query('INSERT INTO users (uuid, username, password, registered) VALUES (?, ?, ?, now());',
-                [uuid.v4(), req.body.username, passHash],
+            db.query('INSERT INTO users (uuid, username, firstName, lastName, password, registered) VALUES (?, ?, ?, ?, ?, now());',
+                [uuid.v4(), req.body.username, req.body.firstName, req.body.lastName, passHash],
                 (err, result) => {
                     if (err) {
                         return res.status(400).send({
@@ -76,6 +76,7 @@ router.post('/login', (req, res, next) => {
                         db.query('UPDATE users SET lastLogin = now() WHERE uuid = ?;',
                             [result[0].uuid,]
                         );
+                        result[0].password = null;
                         return res.status(200).send({
                             message: 'Logged in!',
                             token,
