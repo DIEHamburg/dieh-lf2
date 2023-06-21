@@ -11,7 +11,7 @@ body {
 header {
     background-color: white;
     color: whitesmoke;
-    box-shadow: 0 .7rem 1rem rgb(0, 0, 0, .1);
+    box-shadow: 0 .7rem 1rem rgba(80, 19, 121, 0.1);
 }
 footer {
     background-color: lightskyblue;
@@ -21,13 +21,17 @@ footer {
     Classes
 */
 .shadow{
-    box-shadow: 0 .7rem 1rem rgb(0, 0, 0, .1);
+    box-shadow: 0 .7rem 1rem rgba(34, 8, 51, 0.233);
 }
 
 .logRegDiv {
     background-color: white;
 }
 
+.buttonMain {
+    color: black;
+    background-color: transparent;
+}
 /* 
     IDs
 */
@@ -35,7 +39,4 @@ footer {
 /* Header */
 #headerBar a{
     color: rgb(0, 0, 0);
-}
-#icons a{
-    color: black;
 }

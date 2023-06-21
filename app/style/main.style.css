@@ -16,6 +16,7 @@ header {
     border-radius: 0px 0px 12px 12px;
     position: sticky;
     top:0; right: 0; left: 0;
+    height: 5%;
     width: auto;
     padding: 2rem;
     margin: 0px;
@@ -30,28 +31,43 @@ footer {
 /* 
     Classes
 */
+
+/* Login & Registration */
 .logRegDiv {
     width: auto;
-    margin-left: 30%;
-    margin-right: 30%;
+    margin-left: 25%;
+    margin-right: 25%;
     padding: 2rem;
     border-radius: 0.5rem;
 }
+.inputLogReg {
+    border: none;
+    border-bottom: 1px solid;
+    margin-bottom: 0.5rem;
+}
+.inputLogReg:focus, 
+.inputLogReg:active {
+    outline: none;
+    border-bottom: 1px solid;
+}
 
-
+/* Button Settings */
+.buttonMain {
+    border: none;
+    font-size: larger; 
+}
 /* 
     IDs
 */
 
+/* Header Config */
 #headerBar a{
     font-size: 14pt;
     text-transform: capitalize;
     text-decoration: none;
-    padding: 0 3rem;
+    margin: 0 3rem;
 }
-
-#icons a{
-    font-size: 14pt;
-    margin-left: 3rem;
-    text-decoration: none;
+#logo img{
+    height: 200%;
+    width: auto;
 }
