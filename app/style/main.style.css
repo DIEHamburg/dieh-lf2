@@ -31,12 +31,24 @@ footer {
 /* 
     Classes
 */
+
+/* Login & Registration */
 .logRegDiv {
     width: auto;
-    margin-left: 30%;
-    margin-right: 30%;
+    margin-left: 25%;
+    margin-right: 25%;
     padding: 2rem;
     border-radius: 0.5rem;
+}
+.inputLogReg {
+    border: none;
+    border-bottom: 1px solid;
+    margin-bottom: 0.5rem;
+}
+.inputLogReg:focus, 
+.inputLogReg:active {
+    outline: none;
+    border-bottom: 1px solid;
 }
 
 
