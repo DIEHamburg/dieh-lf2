@@ -31,6 +31,14 @@ footer {
 /* 
     Classes
 */
+.logRegDiv {
+    width: auto;
+    margin-left: 30%;
+    margin-right: 30%;
+    padding: 2rem;
+    border-radius: 0.5rem;
+}
+
 
 /* Login & Registration */
 .logRegDialog {
