@@ -94,14 +94,14 @@ router.post('/login', (req, res, next) => {
 
 // Path, that can only admin see
 router.get('/users/:filter', userMiddleware.isLoggedIn, userMiddleware.isAdmin, (req, res, next) => {
-    db.query('SELECT uuid, username, firstName, lastName, registered, firma, lastLogin, kundenrabatt, isAdmin FROM users ORDER BY username ASC;',
+    db.query('SELECT uuid, username, firstName, lastName, registered, lastLogin, isAdmin FROM users ORDER BY username ASC;',
         (err, result) => {
             if (err) {
                 return res.status(400).send({
                     message: err.sqlMessage,
                 });
             } else if (result.length === 0) {
-                return res.status(204).send({
+                return res.status(404).send({
                     message: "Keine Daten gefunden.",
                 })
             } else {
