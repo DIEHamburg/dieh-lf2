@@ -13,7 +13,7 @@ router.post('/register', userMiddleware.validateRegister, (req, res, next) => {
         (err, result) => {   // Insert into ingredients
         if (result && result.length) {
             return res.status(409).send({
-                message: 'This username is already in use!',
+                message: 'Der Username wird bereits verwendet!',
             });
         }
         // username not in use
@@ -32,7 +32,7 @@ router.post('/register', userMiddleware.validateRegister, (req, res, next) => {
                         });
                     }
                     return res.status(201).send({
-                        message: 'Registered!',
+                        message: 'Registriert!',
                     });
                 }
             );
@@ -47,12 +47,12 @@ router.post('/login', (req, res, next) => {
         (err, result) => {
             if (err) {
                 return res.status(400).send({
-                    message: err,
+                    message: err.sqlMessage,
                 });
             }
             if (!result.length) {
                 return res.status(400).send({
-                    message: 'The username or password is incorrect!',
+                    message: 'Der Username und das Passwort stimmen nicht überein!',
                 });
             }
             bcrypt.compare(
@@ -61,14 +61,14 @@ router.post('/login', (req, res, next) => {
                 (bErr, bResult) => {
                     if (bErr) {
                         return res.status(400).send({
-                            message: 'The username or password is incorrect!',
+                            message: 'Der Username und das Passwort stimmen nicht überein!',
                         });
                     }
                     if (bResult) {
                         const token = jwt.sign(
                             {
                                 username: result[0].username,
-                                userID: result[0].uuid,
+                                uuid: result[0].uuid,
                             },
                             'SECRETKEY',
                             { expiresIn: '7d' }
@@ -78,13 +78,13 @@ router.post('/login', (req, res, next) => {
                         );
                         result[0].password = null;
                         return res.status(200).send({
-                            message: 'Logged in!',
+                            message: 'Eingeloggt!',
                             token,
                             user: result[0],
                         });
                     }
                     return res.status(400).send({
-                        message: 'The username or password is incorrect!',
+                        message: 'Der Username und das Passwort stimmen nicht überein!',
                     });
                 }
             )
@@ -93,11 +93,25 @@ router.post('/login', (req, res, next) => {
 });
 
 // Path, that can only admin see
-router.get('/username', userMiddleware.isLoggedIn, (req, res, next) => {
-    return res.status(200).send({
-        message: 'Only logged in user can see this.',
-        username: req.userData.username
-    });
+router.get('/users/:filter', userMiddleware.isLoggedIn, userMiddleware.isAdmin, (req, res, next) => {
+    db.query('SELECT uuid, username, firstName, lastName, registered, lastLogin, isAdmin FROM users ORDER BY username ASC;',
+        (err, result) => {
+            if (err) {
+                return res.status(400).send({
+                    message: err.sqlMessage,
+                });
+            } else if (result.length === 0) {
+                return res.status(404).send({
+                    message: "Keine Daten gefunden.",
+                })
+            } else {
+                return res.status(200).send({
+                    message: "Erfolgreich",
+                    data: result
+                });
+            }
+        }
+    )
 });
 
 router.get('/categories', (req, res, next) => {
@@ -109,11 +123,11 @@ router.get('/categories', (req, res, next) => {
                 });
             } else if (result.length === 0) {
                 return res.status(404).send({
-                    message: "No data found.",
+                    message: "Keine Daten gefunden.",
                 })
             } else {
                 return res.status(200).send({
-                    message: "Success",
+                    message: "Erfolgreich",
                     data: result
                 });
             }
@@ -131,11 +145,11 @@ router.get(['/games/:filter', '/games'], (req, res, next) => {
                     });
                 } else if (result.length === 0) {
                     return res.status(400).send({
-                        message: "No data found."
+                        message: "Keine Daten gefunden."
                     })
                 } else {
                     return res.status(200).send({
-                        message: "Success",
+                        message: "Erfolgreich",
                         data: result
                     });
                 }
@@ -150,11 +164,11 @@ router.get(['/games/:filter', '/games'], (req, res, next) => {
                     });
                 } else if (result.length === 0) {
                     return res.status(404).send({
-                        message: "No data found.",
+                        message: "Keine Daten gefunden.",
                     })
                 } else {
                     return res.status(200).send({
-                        message: "Success",
+                        message: "Erfolgreich",
                         data: result
                     });
                 }
@@ -185,7 +199,7 @@ router.delete('/game/:id', (req, res, next) => {
                         });
                     }
                     return res.status(200).send({
-                        message: "Success",
+                        message: "Erfolgreich",
                         data: result
                     });
                 }
@@ -205,7 +219,7 @@ router.post('/games', (req, res, next) => {
                 });
             } else {
                 return res.status(200).send({
-                    message: "Success",
+                    message: "Erfolgreich",
                     data: result
                 });
             }
@@ -223,11 +237,11 @@ router.get('/game/:id', (req, res, next) => {
                 });
             } else if (result.length === 0) {
                 return res.status(404).send({
-                    message: "No data found.",
+                    message: "Keine Daten gefunden.",
                 })
             } else {
                 return res.status(200).send({
-                    message: "Success",
+                    message: "Erfolgreich",
                     data: result
                 });
             }
@@ -246,7 +260,7 @@ router.put('/game/:id', (req, res, next) => {
                 });
             } else {
                 return res.status(200).send({
-                    message: "Success",
+                    message: "Erfolgreich",
                     data: result
                 });
             }
