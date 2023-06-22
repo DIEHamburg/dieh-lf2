@@ -1,33 +1,23 @@
 <html>
     <head>
-        <script src="./controller/extFile.controller.js"></script>
-        <script src="./controller/base.controller.js"></script>
         <script src="./controller/register.controller.js"></script>
     </head>
     <body>
-        <header></header>
-        <main>
-            <div>
-                <b style="font-size: larger;">Noch kein Kunden Konto? Jetzt hier registrieren:</b>
-            </div><br>
-            <div id="registerBox" class="shadow logRegDiv">
-                <label>Benutzername</label><br>
-                <input id="username" class="inputLogReg"><br>
-                <label>Vorname</label><br>
-                <input id="firstName" class="inputLogReg"><br>
-                <label>Nachname</label><br>
-                <input id="lastName" class="inputLogReg"><br>
-                <label>Password</label><br>
-                <input  id="password" class="inputLogReg" type="password"><br>
-                <label>Password wiederholen</label><br>
-                <input  id="passwordRepeat" class="inputLogReg" type="password"><br>
-                <button class="buttonMain" onclick=onPressRegister()>Registrieren</button>
-            </div><br>
-            <div>
-                <b style="font-size: smaller;">Bereits ein Kunden Konto? Jetzt <a href="login">hier</a> anmelden</b>
-            </div>
-        </main>
-        <footer></footer>
+        <div id="register-home">
+            <b style="font-size: larger;">Noch kein Kunden Konto? Jetzt hier registrieren:</b><br>
+            <label>Benutzername</label><br>
+            <input id="username" class="inputLogReg"><br>
+            <label>Vorname</label><br>
+            <input id="firstName" class="inputLogReg"><br>
+            <label>Nachname</label><br>
+            <input id="lastName" class="inputLogReg"><br>
+            <label>Password</label><br>
+            <input  id="password" class="inputLogReg" type="password"><br>
+            <label>Password wiederholen</label><br>
+            <input  id="passwordRepeat" class="inputLogReg" type="password"><br>
+            <button class="buttonMain" onclick=onPressRegister()>Registrieren</button><br>
+            <b style="font-size: smaller;">Bereits ein Kunden Konto? Jetzt <button onclick=removeReg() class="buttonMain">hier</button> anmelden</b>
+        </div>
     </body>
     <script>
         // Her you can call methodes 
