@@ -104,3 +104,7 @@ async function deleteRequest(path) {
     output.status = response.status;
     return output;
 }
+
+function onDialogClose(id) {
+    document.getElementById(id).close();
+}

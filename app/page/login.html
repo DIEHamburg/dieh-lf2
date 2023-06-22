@@ -1,26 +1,19 @@
 <html>
     <head>
-        <script src="./controller/extFile.controller.js"></script>
-        <script src="./controller/base.controller.js"></script>
         <script src="./controller/login.controller.js"></script>
     </head>
     <body>
-        <header></header>
-        <main>
-            <div id="loginBox" class="shadow logRegDiv">
-                <label>Benutzername</label><br>
-                <input class="inputLogReg"><br>
-                <label>Password</label><br>
-                <input class="inputLogReg" type="password"><br>
-                <button class="buttonMain" onclick="onPressLogin">Anmelden</button>
-            </div><br>
-            <div>
-                <b style="font-size: smaller;">Noch kein Kunden Konto? Jetzt hier <a href="register">hier</a> registrieren</b>
-            </div>
-        </main>
-        <footer></footer>
+        <div id="login-home">
+            <label>Benutzername</label><br>
+            <input id="username" class="inputLogReg"><br>
+            <label>Password</label><br>
+            <input id="password" class="inputLogReg" type="password"><br>
+            <button class="buttonMain" onclick=onPressLogin()>Anmelden</button><br>
+            <b style="font-size: smaller;">Noch kein Kunden Konto? Jetzt hier <button onclick=removePageInBox() class="buttonMain">hier</button> registrieren</b>
+        </div>
     </body>
     <script>
         // Her you can call methodes 
+        // insertPageInBox('registerBox-1');
     </script>
 </html>
