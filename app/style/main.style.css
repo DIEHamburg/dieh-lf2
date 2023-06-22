@@ -33,11 +33,12 @@ footer {
 */
 
 /* Login & Registration */
-.logRegDiv {
+.logRegDialog {
     width: auto;
     margin-left: 25%;
     margin-right: 25%;
     padding: 2rem;
+    border: none;
     border-radius: 0.5rem;
 }
 .inputLogReg {
