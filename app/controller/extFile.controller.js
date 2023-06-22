@@ -25,15 +25,11 @@ fetch("./page/footer.html")
 function insertPageInBox (boxId) {
     let pageName = boxId.split('-')[0];
 
-    switch (pageName) {
-        case 'testBox':
-            fetch("./page/testBox.html")
-                    .then(response => {
-                        return response.text()
-                    })
-                    .then(data => {
-                        document.getElementById(boxId).innerHTML = data;
-                    });
-            break;
-    }
+    fetch("./page/" + pageName + ".html")
+            .then(response => {
+                return response.text()
+            })
+            .then(data => {
+                document.getElementById(boxId).innerHTML = data;
+            });
 }

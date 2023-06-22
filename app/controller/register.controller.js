@@ -27,3 +27,8 @@ function onPressRegister () {
         }
     });
 }
+
+function removeReg () {
+    document.getElementById("register-home").remove();
+    insertPageInBox('login-home');
+}
