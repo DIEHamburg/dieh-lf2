@@ -1,8 +1,19 @@
 async function postRequest(data, path){
     let url     = 'http://localhost:433/api' + path,
-        options = {
+        token;
+
+        cookieArr.forEach(e => {
+            if (e.startsWith("token=")) {
+                token = e.slice(6)
+            }
+        });
+        token   = "token " + token;
+    let options = {
             method: 'POST',
-            headers: { "Content-Type": "application/json" },
+            headers: {
+                "Content-Type": "application/json",
+                "authorization": token
+            },
             body: JSON.stringify(data),
         };
     let response = await fetch(url, options),
@@ -14,9 +25,20 @@ async function postRequest(data, path){
 
 async function updateRequest(data, path){
     let url     = 'http://localhost:433/api' + path,
-        options = {
+        token;
+
+        cookieArr.forEach(e => {
+            if (e.startsWith("token=")) {
+                token = e.slice(6)
+            }
+        });
+        token   = "token " + token;
+    let options = {
             method: 'PUT',
-            headers: { "Content-Type": "application/json" },
+            headers: { 
+                "Content-Type": "application/json",
+                "authorization": token
+            },
             body: JSON.stringify(data),
         };
     let response = await fetch(url, options),
@@ -33,14 +55,12 @@ async function getRequest(path, filter){
 
         cookieArr.forEach(e => {
             if (e.startsWith("token=")) {
-                // return e.slice(6)
                 token = e.slice(6)
             }
         });
 
     token   = "token " + token;
     if (filter.length <= 0) {
-        // url = url + "/0";
     } else {
         url = url + "/" + filter;
     }
@@ -66,7 +86,6 @@ async function deleteRequest(path) {
 
         cookieArr.forEach(e => {
             if (e.startsWith("token=")) {
-                // return e.slice(6)
                 token = e.slice(6)
             }
         });
