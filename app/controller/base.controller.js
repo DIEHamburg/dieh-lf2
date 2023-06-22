@@ -1,5 +1,6 @@
 async function postRequest(data, path){
     let url     = 'http://localhost:433/api' + path,
+        cookieArr = document.cookie.split("; "),
         token;
 
         cookieArr.forEach(e => {
@@ -25,6 +26,7 @@ async function postRequest(data, path){
 
 async function updateRequest(data, path){
     let url     = 'http://localhost:433/api' + path,
+        cookieArr = document.cookie.split("; "),
         token;
 
         cookieArr.forEach(e => {
@@ -103,4 +105,8 @@ async function deleteRequest(path) {
 
     output.status = response.status;
     return output;
+}
+
+function onDialogClose(id) {
+    document.getElementById(id).close();
 }

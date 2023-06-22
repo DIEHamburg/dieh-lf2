@@ -6,11 +6,12 @@
     Objects
 */
 body {
-    background-color: #e3e3e3;
+    background-color: white;
 }
 header {
-    background-color: lightcoral;
+    background-color: white;
     color: whitesmoke;
+    box-shadow: 0 .7rem 1rem rgba(80, 19, 121, 0.315);
 }
 footer {
     background-color: lightskyblue;
@@ -19,7 +20,23 @@ footer {
 /* 
     Classes
 */
+.shadow{
+    box-shadow: 0 .7rem 1rem rgba(82, 20, 124, 0.315);
+}
 
+.logRegDiv {
+    background-color: white;
+}
+
+.buttonMain {
+    color: black;
+    background-color: transparent;
+}
 /* 
     IDs
 */
+
+/* Header */
+#headerBar a{
+    color: rgb(0, 0, 0);
+}
