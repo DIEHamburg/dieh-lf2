@@ -23,8 +23,8 @@ router.post('/register', userMiddleware.validateRegister, (req, res, next) => {
                     message: err.sqlMessage,
                 });
             }
-            db.query('INSERT INTO users (uuid, username, firstName, lastName, password, registered) VALUES (?, ?, ?, ?, ?, now());',
-                [uuid.v4(), req.body.username, req.body.firstName, req.body.lastName, passHash],
+            db.query('INSERT INTO users (uuid, username, firstName, lastName, firma, password, registered) VALUES (?, ?, ?, ?, ?, ?, now());',
+                [uuid.v4(), req.body.username, req.body.firstName, req.body.lastName, req.body.firma, passHash],
                 (err, result) => {
                     if (err) {
                         return res.status(400).send({
@@ -94,14 +94,14 @@ router.post('/login', (req, res, next) => {
 
 // Path, that can only admin see
 router.get('/users/:filter', userMiddleware.isLoggedIn, userMiddleware.isAdmin, (req, res, next) => {
-    db.query('SELECT uuid, username, firstName, lastName, registered, lastLogin, isAdmin FROM users ORDER BY username ASC;',
+    db.query('SELECT uuid, username, firstName, lastName, registered, firma, lastLogin, kundenrabatt, isAdmin FROM users ORDER BY username ASC;',
         (err, result) => {
             if (err) {
                 return res.status(400).send({
                     message: err.sqlMessage,
                 });
             } else if (result.length === 0) {
-                return res.status(404).send({
+                return res.status(204).send({
                     message: "Keine Daten gefunden.",
                 })
             } else {
