@@ -94,7 +94,7 @@ router.post('/login', (req, res, next) => {
 
 // Path, that can only admin see
 router.get('/users/:filter', userMiddleware.isLoggedIn, userMiddleware.isAdmin, (req, res, next) => {
-    db.query('SELECT uuid, username, firstName, lastName, registered, lastLogin, isAdmin FROM users ORDER BY username ASC;',
+    db.query('SELECT uuid, username, firstName, lastName, registered, firma, lastLogin, kundenrabatt, isAdmin FROM users ORDER BY username ASC;',
         (err, result) => {
             if (err) {
                 return res.status(400).send({
