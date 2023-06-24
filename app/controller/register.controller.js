@@ -6,6 +6,7 @@ function _onInit () {
 
 function onPressRegister () {
     let username        = document.getElementById("username").value,
+        firma           = document.getElementById("companyName").value,
         firstName       = document.getElementById("firstName").value,
         lastName        = document.getElementById("lastName").value,
         password        = document.getElementById("password").value,
@@ -15,6 +16,7 @@ function onPressRegister () {
             username: username,
             firstName: firstName,
             lastName: lastName,
+            firma : firma,
             password: password,
             passwordRepeat: passwordRepeat
         };
