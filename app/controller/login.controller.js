@@ -15,15 +15,16 @@ function onPressLogin () {
     postRequest(data, path).then( function(output){
         if (output.status >= 300) {
             console.log(output.message);
+            alert(output.message);
         } else {
             let expireDate = new Date();
 
             expireDate.setDate(expireDate.getDate() + 7);
             console.log(output.message);
             document.cookie = "token=" + output.token + "; expires=" + expireDate;
-
             
             onDialogClose('logRegDialog');
+            alert(output.message);
         }
     });
 }
