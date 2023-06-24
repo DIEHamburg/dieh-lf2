@@ -26,6 +26,8 @@ function onPressRegister () {
             console.log(output.message);
         } else {
             console.log(output.message);
+
+            onDialogClose('logRegDialog');
         }
     });
 }
