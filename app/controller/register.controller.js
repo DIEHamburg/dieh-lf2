@@ -29,6 +29,6 @@ function onPressRegister () {
 }
 
 function removeReg () {
-    document.getElementById("register-home").remove();
+    document.getElementById("register-home").innerHTML = "";
     insertPageInBox('login-home');
 }

@@ -22,12 +22,13 @@ function onPressLogin () {
             console.log(output.message);
             document.cookie = "token=" + output.token + "; expires=" + expireDate;
 
-
+            
+            onDialogClose('logRegDialog');
         }
     });
 }
 
 function removePageInBox () {
-    document.getElementById("login-home").remove();
+    document.getElementById("login-home").innerHTML = "";
     insertPageInBox('register-home');
 }
