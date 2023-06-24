@@ -24,10 +24,13 @@ function onPressRegister () {
     postRequest(data, path).then( function(output){
         if (output.status >= 300) {
             console.log(output.message);
+            
+            alert(output.message);
         } else {
             console.log(output.message);
-
-            onDialogClose('logRegDialog');
+            
+            alert(output.message);
+            removeReg ();
         }
     });
 }
