@@ -94,6 +94,11 @@ router.post('/login', (req, res, next) => {
 
 // Path, that can only admin see
 router.get('/users/:filter', userMiddleware.isLoggedIn, userMiddleware.isAdmin, (req, res, next) => {
+    if (!res.isAdmin) {
+        return res.status(401).send({
+            message: 'Unzureichende Berechtigungen!',
+        });
+    }
     db.query('SELECT uuid, username, firstName, lastName, registered, firma, lastLogin, kundenrabatt, isAdmin FROM users ORDER BY username ASC;',
         (err, result) => {
             if (err) {
