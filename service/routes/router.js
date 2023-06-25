@@ -8,7 +8,7 @@ const express           = require('express'),
 
 // Register Route
 router.post('/register', userMiddleware.validateRegister, (req, res, next) => {
-    db.query('SELECT uuid FROM users WHERE LOWER(username) = LOWER(?)',
+    db.query('SELECT uuid FROM users WHERE LOWER(username) = LOWER(?) AND loeschkennzeichen = 0',
         [req.body.username],
         (err, result) => {   // Insert into ingredients
         if (result && result.length) {
@@ -73,7 +73,7 @@ router.post('/login', (req, res, next) => {
                             'SECRETKEY',
                             { expiresIn: '7d' }
                         );
-                        db.query('UPDATE users SET lastLogin = now() WHERE uuid = ?;',
+                        db.query('UPDATE users SET lastLogin = now() WHERE uuid = ? AND loeschkennzeichen = 0;',
                             [result[0].uuid,]
                         );
                         result[0].password = null;
@@ -99,7 +99,7 @@ router.get('/users/:filter', userMiddleware.isLoggedIn, userMiddleware.isAdmin, 
             message: 'Unzureichende Berechtigungen!',
         });
     }
-    db.query('SELECT uuid, username, firstName, lastName, registered, firma, lastLogin, kundenrabatt, isAdmin FROM users ORDER BY username ASC;',
+    db.query('SELECT uuid, username, firstName, lastName, registered, firma, lastLogin, kundenrabatt, isAdmin FROM users WHERE loeschkennzeichen = 0 ORDER BY username ASC;',
         (err, result) => {
             if (err) {
                 return res.status(400).send({
@@ -119,27 +119,165 @@ router.get('/users/:filter', userMiddleware.isLoggedIn, userMiddleware.isAdmin, 
     )
 });
 
-// Path, that can only admin see
 router.get('/user/:id', userMiddleware.isLoggedIn, userMiddleware.isAdmin, (req, res, next) => {
-    db.query('SELECT uuid, username, firstName, lastName, registered, firma, lastLogin, kundenrabatt, isAdmin FROM users WHERE username = ? LIMIT 1;',
-        [req.params.id],
-        (err, result) => {
+    if (!res.isAdmin && req.params.id !== req.userData.username) {
+        return res.status(401).send({
+            message: 'Unzureichende Berechtigungen!',
+        });
+    } else {
+        db.query('SELECT uuid, username, firstName, lastName, registered, firma, lastLogin, kundenrabatt, isAdmin FROM users WHERE username = ? AND loeschkennzeichen = 0 LIMIT 1;',
+            [req.params.id],
+            (err, result) => {
+                if (err) {
+                    return res.status(400).send({
+                        message: err.sqlMessage,
+                    });
+                } else if (result.length === 0) {
+                    return res.status(204).send({
+                        message: "Keine Daten gefunden.",
+                    })
+                } else {
+                    return res.status(200).send({
+                        message: "Erfolgreich",
+                        data: result
+                    });
+                }
+            }
+        )
+    }
+});
+
+router.put('/user/:id', userMiddleware.isLoggedIn, userMiddleware.isAdmin, userMiddleware.validateNewPassword, (req, res, next) => {
+    if (res.isAdmin) {
+        bcrypt.hash(req.body.password, 10, (err, passHash) => {
             if (err) {
-                return res.status(400).send({
+                return res.status(500).send({
                     message: err.sqlMessage,
                 });
-            } else if (result.length === 0) {
-                return res.status(204).send({
-                    message: "Keine Daten gefunden.",
-                })
-            } else {
-                return res.status(200).send({
-                    message: "Erfolgreich",
-                    data: result
+            }
+            db.query('UPDATE users SET firstName = ?, lastName = ?, firma = ?, password = ?, kundenrabatt = ?, isAdmin = ? WHERE username = ? AND loeschkennzeichen = 0;',
+                [req.body.firstName, req.body.lastName, req.body.firma, passHash,
+                req.body.kundenrabatt, req.body.isAdmin, req.params.id],
+                (err, result) => {
+                    if (err) {
+                        return res.status(400).send({
+                            message: err.sqlMessage,
+                        });
+                    } else if (result.length === 0) {
+                        return res.status(204).send({
+                            message: "Keine Daten gefunden.",
+                        })
+                    } else {
+                        db.query('SELECT uuid, username, firstName, lastName, registered, firma, lastLogin, kundenrabatt, isAdmin FROM users WHERE username = ? AND loeschkennzeichen = 0 LIMIT 1;',
+                            [req.params.id],
+                            (errT, resultT) => {
+                                if (errT) {
+                                    return res.status(400).send({
+                                        message: errT.sqlMessage,
+                                    });
+                                } else if (resultT.length === 0) {
+                                    return res.status(204).send({
+                                        message: "Keine Daten gefunden.",
+                                    })
+                                } else {
+                                    return res.status(200).send({
+                                        message: "Erfolgreich",
+                                        data: result,
+                                        user: resultT
+                                    });
+                                }
+                            }
+                        )
+                    }
+                }
+            )
+        });
+    } else if (req.params.id === req.userData.username) {
+        bcrypt.hash(req.body.password, 10, (err, passHash) => {
+            if (err) {
+                return res.status(500).send({
+                    message: err.sqlMessage,
                 });
             }
-        }
-    )
+            db.query('UPDATE users SET firstName = ?, lastName = ?, firma = ?, password = ? WHERE username = ? AND loeschkennzeichen = 0;',
+                [req.body.firstName, req.body.lastName, req.body.firma,
+                passHash, req.params.id],
+                (err, result) => {
+                    if (err) {
+                        return res.status(400).send({
+                            message: err.sqlMessage,
+                        });
+                    } else if (result.length === 0) {
+                        return res.status(204).send({
+                            message: "Keine Daten gefunden.",
+                        })
+                    } else {
+                        db.query('SELECT uuid, username, firstName, lastName, registered, firma, lastLogin, kundenrabatt, isAdmin FROM users WHERE username = ? AND loeschkennzeichen = 0 LIMIT 1;',
+                            [req.params.id],
+                            (errT, resultT) => {
+                                if (errT) {
+                                    return res.status(400).send({
+                                        message: errT.sqlMessage,
+                                    });
+                                } else if (resultT.length === 0) {
+                                    return res.status(204).send({
+                                        message: "Keine Daten gefunden.",
+                                    })
+                                } else {
+                                    return res.status(200).send({
+                                        message: "Erfolgreich",
+                                        data: result,
+                                        user: resultT
+                                    });
+                                }
+                            }
+                        )
+                    }
+                }
+            )
+        });
+    } else {
+        return res.status(401).send({
+            message: 'Unzureichende Berechtigungen!',
+        });
+    }
+});
+
+router.delete('/user/:id', userMiddleware.isLoggedIn, userMiddleware.isAdmin, (req, res, next) => {
+    if (res.isAdmin) {
+        db.query('SELECT username FROM users WHERE username = ? AND loeschkennzeichen = 0;',
+            [req.params.id],
+            (err, result) => {
+                if (err) {
+                    return res.status(400).send({
+                        message: err.sqlMessage,
+                    });
+                } else if (result.length <= 0) {
+                    return res.status(404).send({
+                        message: 'No user found.',
+                    });
+                }
+                db.query('UPDATE users SET loeschkennzeichen = 1 WHERE username = ? AND loeschkennzeichen = 0;',
+                    [req.params.id],
+                    (delError, delResult) => {
+                        if (delError) {
+                            return res.status(400).send({
+                                message: delError.sqlMessage,
+                            });
+                        }
+                        return res.status(200).send({
+                            message: "Erfolgreich",
+                            data: result
+                        });
+                    }
+                )
+            }
+        )
+    } else {
+        return res.status(401).send({
+            message: 'Unzureichende Berechtigungen!',
+        });
+    }
 });
 
 // Template functions
