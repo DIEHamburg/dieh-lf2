@@ -335,7 +335,7 @@ router.get('/devices/:filter', userMiddleware.isLoggedIn, userMiddleware.isAdmin
     // Admin want all devices
     } else if (    res.isAdmin 
                 && req.params.filter === "0" ) {
-        db.query('SELECT geraetID, geraetName, g.kategorieID, kategorieName, hersteller, nettoEK, nettoVK, mwstVK, bruttoVK FROM geraete AS g LEFT JOIN kategorien AS k ON g.kategorieID = k.kategorieID WHERE loeschkennzeichen = 0 ORDER BY geraetName ASC;',
+        db.query('SELECT geraetID, geraetName, g.kategorieID, kategorieName, hersteller, nettoEK, nettoVK, mwstVK, bruttoVK FROM geraete AS g LEFT JOIN kategorien AS k ON g.kategorieID = k.kategorieID WHERE g.loeschkennzeichen = 0 ORDER BY geraetName ASC;',
             (err, result) => {
                 if (err) {
                     return res.status(400).send({
@@ -355,7 +355,7 @@ router.get('/devices/:filter', userMiddleware.isLoggedIn, userMiddleware.isAdmin
         )
     // User or Admin can get devices for the :filter uuid
     } else {
-        db.query('SELECT g.geraetID, geraetName, g.kategorieID, kategorieName, hersteller, nettoVK, mwstVK, bruttoVK FROM usersGeraete AS ug LEFT JOIN geraete AS g ON ug.geraetID = g.geraetID LEFT JOIN kategorien AS k ON g.kategorieID = k.kategorieID WHERE ug.uuid = ? AND loeschkennzeichen = 0 ORDER BY geraetName ASC;',
+        db.query('SELECT g.geraetID, geraetName, g.kategorieID, kategorieName, hersteller, nettoVK, mwstVK, bruttoVK FROM usersGeraete AS ug LEFT JOIN geraete AS g ON ug.geraetID = g.geraetID LEFT JOIN kategorien AS k ON g.kategorieID = k.kategorieID WHERE ug.uuid = ? AND g.loeschkennzeichen = 0 ORDER BY geraetName ASC;',
             [req.params.filter],
             (err, result) => {
                 if (err) {
@@ -383,7 +383,7 @@ router.get('/device/:id', userMiddleware.isLoggedIn, userMiddleware.isAdmin, (re
             message: 'Unzureichende Berechtigungen!',
         });
     } else {
-        db.query('SELECT geraetID, geraetName, g.kategorieID, kategorieName, hersteller, nettoEK, nettoVK, mwstVK, bruttoVK FROM geraete AS g LEFT JOIN kategorien AS k ON g.kategorieID = k.kategorieID WHERE geraetID = ? AND loeschkennzeichen = 0 LIMIT 1;',
+        db.query('SELECT geraetID, geraetName, g.kategorieID, kategorieName, hersteller, nettoEK, nettoVK, mwstVK, bruttoVK FROM geraete AS g LEFT JOIN kategorien AS k ON g.kategorieID = k.kategorieID WHERE geraetID = ? AND g.loeschkennzeichen = 0 LIMIT 1;',
             [req.params.id],
             (err, result) => {
                 if (err) {
@@ -481,6 +481,181 @@ router.delete('/device/:id', userMiddleware.isLoggedIn, userMiddleware.isAdmin, 
                     });
                 }
                 db.query('UPDATE geraete SET loeschkennzeichen = 1 WHERE geraetID = ? AND loeschkennzeichen = 0;',
+                    [req.params.id],
+                    (delError, delResult) => {
+                        if (delError) {
+                            return res.status(400).send({
+                                message: delError.sqlMessage,
+                            });
+                        }
+                        return res.status(200).send({
+                            message: "Erfolgreich",
+                            data: result
+                        });
+                    }
+                )
+            }
+        )
+    } else {
+        return res.status(401).send({
+            message: 'Unzureichende Berechtigungen!',
+        });
+    }
+});
+
+router.post('/category', userMiddleware.isLoggedIn, userMiddleware.isAdmin, (req, res, next) => {
+    if (!res.isAdmin) {
+        return res.status(401).send({
+            message: 'Unzureichende Berechtigungen!',
+        });
+    } else {
+
+        db.query('INSERT INTO kategorien (kategorieName) VALUES (?);',
+            [req.body.kategorieName],
+            (err, result) => {
+                if (err) {
+                    return res.status(400).send({
+                        message: err.sqlMessage,
+                    });
+                } else {
+                    db.query('SELECT * FROM kategorien WHERE kategorieID = @@IDENTITY LIMIT 1;',
+                            [req.params.id],
+                            (errT, resultT) => {
+                                if (errT) {
+                                    return res.status(400).send({
+                                        message: errT.sqlMessage,
+                                    });
+                                } else if (resultT.length === 0) {
+                                    return res.status(404).send({
+                                        message: "Keine Daten gefunden.",
+                                    })
+                                } else {
+                                    return res.status(200).send({
+                                        message: "Erstellt",
+                                        data: resultT
+                                    });
+                                }
+                            }
+                        )
+                }
+            }
+        );
+    }
+});
+
+router.get('/categories/:filter', userMiddleware.isLoggedIn, userMiddleware.isAdmin, (req, res, next) => {
+    // only Admin can see all categories
+    if (!res.isAdmin) {
+        return res.status(401).send({
+            message: 'Unzureichende Berechtigungen!',
+        });
+    } else {
+        db.query('SELECT kategorieID, kategorieName FROM kategorien WHERE loeschkennzeichen = 0 ORDER BY kategorieName ASC;',
+            (err, result) => {
+                if (err) {
+                    return res.status(400).send({
+                        message: err.sqlMessage,
+                    });
+                } else if (result.length === 0) {
+                    return res.status(204).send({
+                        message: "Keine Daten gefunden.",
+                    })
+                } else {
+                    return res.status(200).send({
+                        message: "Erfolgreich",
+                        data: result
+                    });
+                }
+            }
+        )
+    }
+});
+
+router.get('/category/:id', userMiddleware.isLoggedIn, userMiddleware.isAdmin, (req, res, next) => {
+    // only Admin can see all categories
+    if (!res.isAdmin) {
+        return res.status(401).send({
+            message: 'Unzureichende Berechtigungen!',
+        });
+    } else {
+        db.query('SELECT kategorieID, kategorieName FROM kategorien WHERE loeschkennzeichen = 0 AND kategorieID = ? LIMIT 1;',
+            [req.params.id],
+            (err, result) => {
+                if (err) {
+                    return res.status(400).send({
+                        message: err.sqlMessage,
+                    });
+                } else if (result.length === 0) {
+                    return res.status(204).send({
+                        message: "Keine Daten gefunden.",
+                    })
+                } else {
+                    return res.status(200).send({
+                        message: "Erfolgreich",
+                        data: result
+                    });
+                }
+            }
+        )
+    }
+});
+
+router.put('/category/:id', userMiddleware.isLoggedIn, userMiddleware.isAdmin, (req, res, next) => {
+    // only Admin can see all categories
+    if (!res.isAdmin) {
+        return res.status(401).send({
+            message: 'Unzureichende Berechtigungen!',
+        });
+    } else {
+        db.query('UPDATE kategorien SET kategorieName = ? WHERE loeschkennzeichen = 0 AND kategorieID = ? LIMIT 1;',
+            [req.body.kategorieName, req.params.id],
+            (err, result) => {
+                if (err) {
+                    return res.status(400).send({
+                        message: err.sqlMessage,
+                    });
+                } else {
+                    db.query('SELECT kategorieID, kategorieName FROM kategorien WHERE kategorieID = ? LIMIT 1;',
+                        [req.params.id],
+                        (errT, resultT) => {
+                            if (errT) {
+                                return res.status(400).send({
+                                    message: errT.sqlMessage,
+                                });
+                            } else if (resultT.length === 0) {
+                                return res.status(204).send({
+                                    message: "Keine Daten gefunden.",
+                                })
+                            } else {
+                                return res.status(200).send({
+                                    message: "Erfolgreich",
+                                    data: result,
+                                    category: resultT
+                                });
+                            }
+                        }
+                    )
+                }
+            }
+        )
+    }
+});
+
+router.delete('/category/:id', userMiddleware.isLoggedIn, userMiddleware.isAdmin, (req, res, next) => {
+    if (res.isAdmin) {
+        db.query('SELECT kategorieID FROM kategorien WHERE kategorieID = ? AND loeschkennzeichen = 0;',
+            [req.params.id],
+            (err, result) => {
+                if (err) {
+                    return res.status(400).send({
+                        message: err.sqlMessage,
+                    });
+                } else if (result.length <= 0) {
+                    return res.status(404).send({
+                        message: 'Kein Gerät gefunden.',
+                    });
+                }
+                db.query('UPDATE kategorien SET loeschkennzeichen = 1 WHERE kategorieID = ? AND loeschkennzeichen = 0;',
                     [req.params.id],
                     (delError, delResult) => {
                         if (delError) {
