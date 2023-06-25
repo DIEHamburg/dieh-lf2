@@ -114,15 +114,17 @@ router.get('/users/:filter', userMiddleware.isLoggedIn, userMiddleware.isAdmin, 
     )
 });
 
-router.get('/categories', (req, res, next) => {
-    db.query('SELECT categoryID, categoryName FROM categories ORDER BY categoryName ASC;',
+// Path, that can only admin see
+router.get('/user/:id', userMiddleware.isLoggedIn, userMiddleware.isAdmin, (req, res, next) => {
+    db.query('SELECT uuid, username, firstName, lastName, registered, firma, lastLogin, kundenrabatt, isAdmin FROM users WHERE username = ? LIMIT 1;',
+        [req.params.id],
         (err, result) => {
             if (err) {
                 return res.status(400).send({
                     message: err.sqlMessage,
                 });
             } else if (result.length === 0) {
-                return res.status(404).send({
+                return res.status(204).send({
                     message: "Keine Daten gefunden.",
                 })
             } else {
@@ -135,137 +137,159 @@ router.get('/categories', (req, res, next) => {
     )
 });
 
-router.get(['/games/:filter', '/games'], (req, res, next) => {
-    if (req.params.filter === "onlyActionAdvGames") {
-        db.query('SELECT gameID, gameName, categoryName, gamePrice FROM games LEFT JOIN categories ON gameCategoryID = categoryID WHERE categoryID = 4 ORDER BY gameName ASC;',
-            (err, result) => {
-                if (err) {
-                    return res.status(400).send({
-                        message: err.sqlMessage,
-                    });
-                } else if (result.length === 0) {
-                    return res.status(400).send({
-                        message: "Keine Daten gefunden."
-                    })
-                } else {
-                    return res.status(200).send({
-                        message: "Erfolgreich",
-                        data: result
-                    });
-                }
-            }
-        )
-    } else {
-        db.query('SELECT gameID, gameName, categoryName, gamePrice FROM games LEFT JOIN categories ON gameCategoryID = categoryID ORDER BY gameName ASC;',
-            (err, result) => {
-                if (err) {
-                    return res.status(400).send({
-                        message: err.sqlMessage,
-                    });
-                } else if (result.length === 0) {
-                    return res.status(404).send({
-                        message: "Keine Daten gefunden.",
-                    })
-                } else {
-                    return res.status(200).send({
-                        message: "Erfolgreich",
-                        data: result
-                    });
-                }
-            }
-        )
-    }
-});
+// Template functions
+// router.get('/categories', (req, res, next) => {
+//     db.query('SELECT categoryID, categoryName FROM categories ORDER BY categoryName ASC;',
+//         (err, result) => {
+//             if (err) {
+//                 return res.status(400).send({
+//                     message: err.sqlMessage,
+//                 });
+//             } else if (result.length === 0) {
+//                 return res.status(404).send({
+//                     message: "Keine Daten gefunden.",
+//                 })
+//             } else {
+//                 return res.status(200).send({
+//                     message: "Erfolgreich",
+//                     data: result
+//                 });
+//             }
+//         }
+//     )
+// });
 
-router.delete('/game/:id', (req, res, next) => {
-    db.query('SELECT gameID FROM games WHERE gameID = ?;',
-        [req.params.id],
-        (err, result) => {
-            if (err) {
-                return res.status(400).send({
-                    message: err.sqlMessage,
-                });
-            } else if (result.length <= 0) {
-                return res.status(404).send({
-                    message: 'No game found.',
-                });
-            }
-            db.query('DELETE FROM games WHERE gameID = ?;',
-                [req.params.id],
-                (delError, delResult) => {
-                    if (delError) {
-                        return res.status(400).send({
-                            message: delError.sqlMessage,
-                        });
-                    }
-                    return res.status(200).send({
-                        message: "Erfolgreich",
-                        data: result
-                    });
-                }
-            )
-        }
-    )
-});
+// router.get(['/games/:filter', '/games'], (req, res, next) => {
+//     if (req.params.filter === "onlyActionAdvGames") {
+//         db.query('SELECT gameID, gameName, categoryName, gamePrice FROM games LEFT JOIN categories ON gameCategoryID = categoryID WHERE categoryID = 4 ORDER BY gameName ASC;',
+//             (err, result) => {
+//                 if (err) {
+//                     return res.status(400).send({
+//                         message: err.sqlMessage,
+//                     });
+//                 } else if (result.length === 0) {
+//                     return res.status(400).send({
+//                         message: "Keine Daten gefunden."
+//                     })
+//                 } else {
+//                     return res.status(200).send({
+//                         message: "Erfolgreich",
+//                         data: result
+//                     });
+//                 }
+//             }
+//         )
+//     } else {
+//         db.query('SELECT gameID, gameName, categoryName, gamePrice FROM games LEFT JOIN categories ON gameCategoryID = categoryID ORDER BY gameName ASC;',
+//             (err, result) => {
+//                 if (err) {
+//                     return res.status(400).send({
+//                         message: err.sqlMessage,
+//                     });
+//                 } else if (result.length === 0) {
+//                     return res.status(404).send({
+//                         message: "Keine Daten gefunden.",
+//                     })
+//                 } else {
+//                     return res.status(200).send({
+//                         message: "Erfolgreich",
+//                         data: result
+//                     });
+//                 }
+//             }
+//         )
+//     }
+// });
 
-router.post('/games', (req, res, next) => {
-    let values = [req.body.gameName, req.body.gameCategoryID, req.body.gamePrice];
-    db.query('INSERT INTO games (gameName, gameCategoryID, gamePrice) VALUES (?);',
-        [values],
-        (err, result) => {
-            if (err) {
-                return res.status(400).send({
-                    message: err.sqlMessage,
-                });
-            } else {
-                return res.status(200).send({
-                    message: "Erfolgreich",
-                    data: result
-                });
-            }
-        }
-    )
-});
+// router.delete('/game/:id', (req, res, next) => {
+//     db.query('SELECT gameID FROM games WHERE gameID = ?;',
+//         [req.params.id],
+//         (err, result) => {
+//             if (err) {
+//                 return res.status(400).send({
+//                     message: err.sqlMessage,
+//                 });
+//             } else if (result.length <= 0) {
+//                 return res.status(404).send({
+//                     message: 'No game found.',
+//                 });
+//             }
+//             db.query('DELETE FROM games WHERE gameID = ?;',
+//                 [req.params.id],
+//                 (delError, delResult) => {
+//                     if (delError) {
+//                         return res.status(400).send({
+//                             message: delError.sqlMessage,
+//                         });
+//                     }
+//                     return res.status(200).send({
+//                         message: "Erfolgreich",
+//                         data: result
+//                     });
+//                 }
+//             )
+//         }
+//     )
+// });
 
-router.get('/game/:id', (req, res, next) => {
-    db.query('SELECT gameID, gameName, categoryID, categoryName, gamePrice FROM games LEFT JOIN categories ON gameCategoryID = categoryID WHERE gameID = ? LIMIT 1;',
-        [req.params.id],
-        (err, result) => {
-            if (err) {
-                return res.status(400).send({
-                    message: err.sqlMessage,
-                });
-            } else if (result.length === 0) {
-                return res.status(404).send({
-                    message: "Keine Daten gefunden.",
-                })
-            } else {
-                return res.status(200).send({
-                    message: "Erfolgreich",
-                    data: result
-                });
-            }
-        }
-    )
-});
+// router.post('/games', (req, res, next) => {
+//     let values = [req.body.gameName, req.body.gameCategoryID, req.body.gamePrice];
+//     db.query('INSERT INTO games (gameName, gameCategoryID, gamePrice) VALUES (?);',
+//         [values],
+//         (err, result) => {
+//             if (err) {
+//                 return res.status(400).send({
+//                     message: err.sqlMessage,
+//                 });
+//             } else {
+//                 return res.status(200).send({
+//                     message: "Erfolgreich",
+//                     data: result
+//                 });
+//             }
+//         }
+//     )
+// });
 
-router.put('/game/:id', (req, res, next) => {
-    db.query('UPDATE games SET gameName = ?, gameCategoryID = ?, gamePrice = ? WHERE gameID = ?;',
-        [req.body.gameName,req.body.gameCategoryID,
-        req.body.gamePrice,req.params.id],
-        (err, result) => {
-            if (err) {
-                return res.status(400).send({
-                    message: err.sqlMessage,
-                });
-            } else {
-                return res.status(200).send({
-                    message: "Erfolgreich",
-                    data: result
-                });
-            }
-        }
-    )
-});
+// router.get('/game/:id', (req, res, next) => {
+//     db.query('SELECT gameID, gameName, categoryID, categoryName, gamePrice FROM games LEFT JOIN categories ON gameCategoryID = categoryID WHERE gameID = ? LIMIT 1;',
+//         [req.params.id],
+//         (err, result) => {
+//             if (err) {
+//                 return res.status(400).send({
+//                     message: err.sqlMessage,
+//                 });
+//             } else if (result.length === 0) {
+//                 return res.status(404).send({
+//                     message: "Keine Daten gefunden.",
+//                 })
+//             } else {
+//                 return res.status(200).send({
+//                     message: "Erfolgreich",
+//                     data: result
+//                 });
+//             }
+//         }
+//     )
+// });
+
+// router.put('/game/:id', (req, res, next) => {
+//     db.query('UPDATE games SET gameName = ?, gameCategoryID = ?, gamePrice = ? WHERE gameID = ?;',
+//         [req.body.gameName,req.body.gameCategoryID,
+//         req.body.gamePrice,req.params.id],
+//         (err, result) => {
+//             if (err) {
+//                 return res.status(400).send({
+//                     message: err.sqlMessage,
+//                 });
+//             } else {
+//                 return res.status(200).send({
+//                     message: "Erfolgreich",
+//                     data: result
+//                 });
+//             }
+//         }
+//     )
+// });
 
 module.exports = router;
