@@ -47,20 +47,18 @@ module.exports = {
   },
 
   isAdmin: (req, res, next) => {
+    res.isAdmin = false;
     db.query('SELECT isAdmin FROM users WHERE username = ? AND uuid = ? AND isAdmin = 1 LIMIT 1;',
       [req.userData.username, req.userData.uuid],
       (err, result) => {
-          if (err) {
-            return res.status(400).send({
-              message: "Unerwarteter Fehler",
-            });
-          } else if (result.length === 0) {
-            return res.status(401).send({
-              message: 'Unzureichende Berechtigungen!',
-            });
-          } else {
-            next();
-          }
+        if (err) {
+          return res.status(400).send({
+            message: "Unerwarteter Fehler",
+          });
+        } else if (result.length !== 0) {
+          res.isAdmin = true;
+        }
+        next();
       }
     )
   }
