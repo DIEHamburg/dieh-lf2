@@ -25,6 +25,23 @@ module.exports = {
     next();
   },
   
+  validateNewPassword: (req, res, next) => {
+    // password min 6 chars
+    if (!req.body.password || req.body.password.length < 6) {
+      return res.status(400).send({
+        message: 'Das Passwort sollte mindestens 6 Zeichen lang sein.',
+      });
+    }
+    // password (repeat) must match
+    if (!req.body.passwordRepeat ||
+      req.body.password != req.body.passwordRepeat ) {
+        return res.status(400).send({
+          message: 'Beide Passwörter müssen übereinstimmen.',
+        });
+    }
+    next();
+  },
+
   isLoggedIn: (req, res, next) => {
     req.userData = "";
     if (!req.headers.authorization) {
@@ -47,20 +64,18 @@ module.exports = {
   },
 
   isAdmin: (req, res, next) => {
-    db.query('SELECT isAdmin FROM users WHERE username = ? AND uuid = ? AND isAdmin = 1 LIMIT 1;',
+    res.isAdmin = false;
+    db.query('SELECT isAdmin FROM users WHERE username = ? AND uuid = ? AND isAdmin = 1 AND loeschkennzeichen = 0 LIMIT 1;',
       [req.userData.username, req.userData.uuid],
       (err, result) => {
-          if (err) {
-            return res.status(400).send({
-              message: "Unerwarteter Fehler",
-            });
-          } else if (result.length === 0) {
-            return res.status(401).send({
-              message: 'Unzureichende Berechtigungen!',
-            });
-          } else {
-            next();
-          }
+        if (err) {
+          return res.status(400).send({
+            message: "Unerwarteter Fehler",
+          });
+        } else if (result.length !== 0) {
+          res.isAdmin = true;
+        }
+        next();
       }
     )
   }
