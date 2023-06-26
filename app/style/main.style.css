@@ -96,7 +96,8 @@ footer {
 /* Button Settings */
 .buttonMain {
     border: none;
-    font-size: larger; 
+    font-size: larger;
+    cursor: pointer; 
 }
 /* 
     IDs
