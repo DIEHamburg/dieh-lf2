@@ -678,6 +678,204 @@ router.delete('/category/:id', userMiddleware.isLoggedIn, userMiddleware.isAdmin
     }
 });
 
+router.post('/property', userMiddleware.isLoggedIn, userMiddleware.isAdmin, (req, res, next) => {
+    if (!res.isAdmin) {
+        return res.status(401).send({
+            message: 'Unzureichende Berechtigungen!',
+        });
+    } else {
+
+        db.query('INSERT INTO eigenschaften (kategorieID, eigenschaft) VALUES (?, ?);',
+            [req.body.kategorieID, req.body.eigenschaft],
+            (err, result) => {
+                if (err) {
+                    return res.status(400).send({
+                        message: err.sqlMessage,
+                    });
+                } else {
+                    db.query('SELECT eigenschaftID, eigenschaft, e.kategorieID, kategorieName FROM eigenschaften AS e LEFT JOIN kategorien AS k ON e.kategorieID = k.kategorieID WHERE eigenschaftID = @@IDENTITY LIMIT 1;',
+                            [req.params.id],
+                            (errT, resultT) => {
+                                if (errT) {
+                                    return res.status(400).send({
+                                        message: errT.sqlMessage,
+                                    });
+                                } else if (resultT.length === 0) {
+                                    return res.status(404).send({
+                                        message: "Keine Daten gefunden.",
+                                    })
+                                } else {
+                                    return res.status(200).send({
+                                        message: "Erstellt",
+                                        data: resultT
+                                    });
+                                }
+                            }
+                        )
+                }
+            }
+        );
+    }
+});
+
+router.get('/properties/:filter', userMiddleware.isLoggedIn, userMiddleware.isAdmin, (req, res, next) => {
+    // only Admin can see all categories
+    req.params.filter = parseFloat(req.params.filter);
+    if (!res.isAdmin) {
+        return res.status(401).send({
+            message: 'Unzureichende Berechtigungen!',
+        });
+    } else if (req.params.filter === 0) {
+        db.query('SELECT eigenschaftID, eigenschaft, e.kategorieID, kategorieName FROM eigenschaften AS e LEFT JOIN kategorien as k on e.kategorieID = k.kategorieID WHERE e.loeschkennzeichen = 0 ORDER BY e.kategorieID AND eigenschaft ASC;',
+            (err, result) => {
+                if (err) {
+                    return res.status(400).send({
+                        message: err.sqlMessage,
+                    });
+                } else if (result.length === 0) {
+                    return res.status(204).send({
+                        message: "Keine Daten gefunden.",
+                    })
+                } else {
+                    return res.status(200).send({
+                        message: "Erfolgreich",
+                        data: result
+                    });
+                }
+            }
+        )
+    } else {
+        db.query('SELECT eigenschaftID, eigenschaft, e.kategorieID, kategorieName FROM eigenschaften AS e LEFT JOIN kategorien as k on e.kategorieID = k.kategorieID WHERE e.kategorieID = ? AND e.loeschkennzeichen = 0 ORDER BY eigenschaft ASC;',
+            [req.params.filter],
+            (err, result) => {
+                if (err) {
+                    return res.status(400).send({
+                        message: err.sqlMessage,
+                    });
+                } else if (result.length === 0) {
+                    return res.status(204).send({
+                        message: "Keine Daten gefunden."
+                    })
+                } else {
+                    return res.status(200).send({
+                        message: "Erfolgreich",
+                        data: result
+                    });
+                }
+            }
+        )
+    }
+});
+
+router.get('/property/:id', userMiddleware.isLoggedIn, userMiddleware.isAdmin, (req, res, next) => {
+    // only Admin can see all properties
+    if (!res.isAdmin) {
+        return res.status(401).send({
+            message: 'Unzureichende Berechtigungen!',
+        });
+    } else {
+        db.query('SELECT eigenschaftID, eigenschaft, e.kategorieID, kategorieName FROM eigenschaften AS e LEFT JOIN kategorien AS k ON e.kategorieID = k.kategorieID WHERE e.loeschkennzeichen = 0 AND eigenschaftID = ? LIMIT 1;',
+            [req.params.id],
+            (err, result) => {
+                if (err) {
+                    return res.status(400).send({
+                        message: err.sqlMessage,
+                    });
+                } else if (result.length === 0) {
+                    return res.status(204).send({
+                        message: "Keine Daten gefunden.",
+                    })
+                } else {
+                    return res.status(200).send({
+                        message: "Erfolgreich",
+                        data: result
+                    });
+                }
+            }
+        )
+    }
+});
+
+router.put('/property/:id', userMiddleware.isLoggedIn, userMiddleware.isAdmin, (req, res, next) => {
+    // only Admin can see all categories
+    if (!res.isAdmin) {
+        return res.status(401).send({
+            message: 'Unzureichende Berechtigungen!',
+        });
+    } else {
+        req.body.kategorieID = parseFloat(req.body.kategorieID);
+
+        db.query('UPDATE eigenschaften SET eigenschaft = ?, kategorieID = ? WHERE loeschkennzeichen = 0 AND eigenschaftID = ? LIMIT 1;',
+            [req.body.eigenschaft, req.body.kategorieID, req.params.id],
+            (err, result) => {
+                if (err) {
+                    return res.status(400).send({
+                        message: err.sqlMessage,
+                    });
+                } else {
+                    db.query('SELECT eigenschaftID, eigenschaft, e.kategorieID, kategorieName FROM eigenschaften AS e LEFT JOIN kategorien AS k ON e.kategorieID = k.kategorieID WHERE e.loeschkennzeichen = 0 AND eigenschaftID = ? LIMIT 1;',
+                        [req.params.id],
+                        (errT, resultT) => {
+                            if (errT) {
+                                return res.status(400).send({
+                                    message: errT.sqlMessage,
+                                });
+                            } else if (resultT.length === 0) {
+                                return res.status(204).send({
+                                    message: "Keine Daten gefunden.",
+                                })
+                            } else {
+                                return res.status(200).send({
+                                    message: "Erfolgreich",
+                                    data: result,
+                                    category: resultT
+                                });
+                            }
+                        }
+                    )
+                }
+            }
+        )
+    }
+});
+
+router.delete('/property/:id', userMiddleware.isLoggedIn, userMiddleware.isAdmin, (req, res, next) => {
+    if (res.isAdmin) {
+        db.query('SELECT eigenschaftID, eigenschaft, e.kategorieID, kategorieName FROM eigenschaften AS e LEFT JOIN kategorien AS k ON e.kategorieID = k.kategorieID WHERE e.loeschkennzeichen = 0 AND eigenschaftID = ? LIMIT 1;',
+            [req.params.id],
+            (err, result) => {
+                if (err) {
+                    return res.status(400).send({
+                        message: err.sqlMessage,
+                    });
+                } else if (result.length <= 0) {
+                    return res.status(404).send({
+                        message: 'Kein Gerät gefunden.',
+                    });
+                }
+                db.query('UPDATE eigenschaften SET loeschkennzeichen = 1 WHERE eigenschaftID = ? AND loeschkennzeichen = 0;',
+                    [req.params.id],
+                    (delError, delResult) => {
+                        if (delError) {
+                            return res.status(400).send({
+                                message: delError.sqlMessage,
+                            });
+                        }
+                        return res.status(200).send({
+                            message: "Erfolgreich",
+                            data: result
+                        });
+                    }
+                )
+            }
+        )
+    } else {
+        return res.status(401).send({
+            message: 'Unzureichende Berechtigungen!',
+        });
+    }
+});
+
 // Template functions
 // router.get('/categories', (req, res, next) => {
 //     db.query('SELECT categoryID, categoryName FROM categories ORDER BY categoryName ASC;',
