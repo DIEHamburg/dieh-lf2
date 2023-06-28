@@ -876,6 +876,234 @@ router.delete('/property/:id', userMiddleware.isLoggedIn, userMiddleware.isAdmin
     }
 });
 
+router.post('/value', userMiddleware.isLoggedIn, userMiddleware.isAdmin, (req, res, next) => {
+    if (!res.isAdmin) {
+        return res.status(401).send({
+            message: 'Unzureichende Berechtigungen!',
+        });
+    } else {
+        req.body.eigenschaftID  = parseFloat(req.body.eigenschaftID);
+        req.body.geraetID       = parseFloat(req.body.geraetID);
+
+        db.query('SELECT wertID FROM werte WHERE eigenschaftID = ? AND geraetID = ? LIMIT 1;',
+            [req.body.eigenschaftID, req.body.geraetID],
+            (errV, resultV) => {
+                if (errV) {
+                    return res.status(400).send({
+                        message: errT.sqlMessage,
+                    });
+                } else if (resultV.length === 0) {
+                    // value doesn't exist already
+                    db.query('SELECT kategorieID FROM geraete WHERE geraetID = ? AND loeschkennzeichen = 0 LIMIT 1;',
+                        [req.body.geraetID, req.body.eigenschaftID],
+                        (errDevice, resultDevice) => {
+                            if (errDevice) {
+                                return res.status(400).send({
+                                    message: errDevice.sqlMessage,
+                                });
+                            } else if (resultDevice.length === 0) {
+                                return res.status(404).send({
+                                    message: "Das Gerät existiert nicht.",
+                                })
+                            } else {
+                                db.query('SELECT kategorieID FROM eigenschaften WHERE eigenschaftID = ? AND loeschkennzeichen = 0 AND kategorieID = ? LIMIT 1;',
+                                    [req.body.eigenschaftID, resultDevice[0].kategorieID],
+                                    (errProperty, resultProperty) => {
+                                        if (errProperty) {
+                                            return res.status(400).send({
+                                                message: errProperty.sqlMessage,
+                                            });
+                                        } else if (resultProperty.length === 0) {
+                                            return res.status(404).send({
+                                                message: "Die EIgenschaft oder das Gerät ist der Kategorie nicht zugewiesen.",
+                                            })
+                                        } else {
+                                            db.query('INSERT INTO werte (eigenschaftID, geraetID, wert, einheit) VALUES (?, ?, ?, ?);',
+                                                [req.body.eigenschaftID, req.body.geraetID, req.body.wert, req.body.einheit],
+                                                (err, result) => {
+                                                    if (err) {
+                                                        return res.status(400).send({
+                                                            message: err.sqlMessage,
+                                                        });
+                                                    } else {
+                                                        db.query('SELECT wertID, w.eigenschaftID, eigenschaft, w.geraetID, geraetName, wert, einheit FROM werte AS w LEFT JOIN geraete AS g ON w.geraetID = g.geraetID LEFT JOIN eigenschaften AS e ON w.eigenschaftID = e.eigenschaftID WHERE wertID = @@IDENTITY LIMIT 1;',
+                                                            [req.params.id],
+                                                            (errT, resultT) => {
+                                                                if (errT) {
+                                                                    return res.status(400).send({
+                                                                        message: errT.sqlMessage,
+                                                                    });
+                                                                } else if (resultT.length === 0) {
+                                                                    return res.status(404).send({
+                                                                        message: "Keine Daten gefunden.",
+                                                                    })
+                                                                } else {
+                                                                    return res.status(200).send({
+                                                                        message: "Erstellt",
+                                                                        data: resultT
+                                                                    });
+                                                                }
+                                                            }
+                                                        )
+                                                    }
+                                                }
+                                            );
+                                        }
+                                    }
+                                )
+                            }
+                        }
+                    )
+                } else {
+                    // value exist already
+                    db.query('UPDATE werte SET wert = ?, einheit = ? WHERE wertID = ?;',
+                        [req.body.wert, req.body.einheit, resultV[0].wertID],
+                        (err, result) => {
+                            if (err) {
+                                return res.status(400).send({
+                                    message: err.sqlMessage,
+                                });
+                            } else {
+                                db.query('SELECT wertID, w.eigenschaftID, eigenschaft, w.geraetID, geraetName, wert, einheit FROM werte AS w LEFT JOIN geraete AS g ON w.geraetID = g.geraetID LEFT JOIN eigenschaften AS e ON w.eigenschaftID = e.eigenschaftID WHERE wertID = ? LIMIT 1;',
+                                    [resultV[0].wertID],
+                                    (errT, resultT) => {
+                                        if (errT) {
+                                            return res.status(400).send({
+                                                message: errT.sqlMessage,
+                                            });
+                                        } else if (resultT.length === 0) {
+                                            return res.status(404).send({
+                                                message: "Keine Daten gefunden.",
+                                            })
+                                        } else {
+                                            return res.status(200).send({
+                                                message: "Geändert",
+                                                data: resultT
+                                            });
+                                        }
+                                    }
+                                )
+                            }
+                        }
+                    );
+                }
+            }
+        )
+    }
+});
+
+router.put('/value/:id', userMiddleware.isLoggedIn, userMiddleware.isAdmin, (req, res, next) => {
+    // only Admin can see all categories
+    req.params.id = parseFloat(req.params.id);
+
+    if (!res.isAdmin) {
+        return res.status(401).send({
+            message: 'Unzureichende Berechtigungen!',
+        });
+    } else if (req.params.id === 0) {
+        req.body.eigenschaftID = parseFloat(req.body.eigenschaftID);
+        req.body.geraetID = parseFloat(req.body.geraetID);
+
+        db.query('UPDATE werte SET wert = ?, einheit = ? WHERE eigenschaftID = ? AND geraetID = ?;',
+            [req.body.wert, req.body.einheit, req.body.eigenschaftID, req.body.geraetID],
+            (err, result) => {
+                if (err) {
+                    return res.status(400).send({
+                        message: err.sqlMessage,
+                    });
+                } else {
+                    db.query('SELECT wertID, w.eigenschaftID, eigenschaft, w.geraetID, geraetName, wert, einheit FROM werte AS w LEFT JOIN geraete AS g ON w.geraetID = g.geraetID LEFT JOIN eigenschaften AS e ON w.eigenschaftID = e.eigenschaftID WHERE w.eigenschaftID = ? AND w.geraetID = ? LIMIT 1;',
+                        [req.body.eigenschaftID, req.body.geraetID],
+                        (errT, resultT) => {
+                            if (errT) {
+                                return res.status(400).send({
+                                    message: errT.sqlMessage,
+                                });
+                            } else if (resultT.length === 0) {
+                                return res.status(404).send({
+                                    message: "Keine Daten gefunden.",
+                                })
+                            } else {
+                                return res.status(200).send({
+                                    message: "Geändert",
+                                    data: resultT
+                                });
+                            }
+                        }
+                    )
+                }
+            }
+        );
+    } else {
+        db.query('UPDATE werte SET wert = ?, einheit = ? WHERE wertID = ?;',
+            [req.body.wert, req.body.einheit, req.params.id],
+            (err, result) => {
+                if (err) {
+                    return res.status(400).send({
+                        message: err.sqlMessage,
+                    });
+                } else {
+                    db.query('SELECT wertID, w.eigenschaftID, eigenschaft, w.geraetID, geraetName, wert, einheit FROM werte AS w LEFT JOIN geraete AS g ON w.geraetID = g.geraetID LEFT JOIN eigenschaften AS e ON w.eigenschaftID = e.eigenschaftID WHERE wertID = ? LIMIT 1;',
+                        [req.params.id],
+                        (errT, resultT) => {
+                            if (errT) {
+                                return res.status(400).send({
+                                    message: errT.sqlMessage,
+                                });
+                            } else if (resultT.length === 0) {
+                                return res.status(404).send({
+                                    message: "Keine Daten gefunden.",
+                                })
+                            } else {
+                                return res.status(200).send({
+                                    message: "Geändert",
+                                    data: resultT
+                                });
+                            }
+                        }
+                    )
+                }
+            }
+        );
+    }
+});
+
+router.delete('/value/:id', userMiddleware.isLoggedIn, userMiddleware.isAdmin, (req, res, next) => {
+    if (res.isAdmin) {
+        db.query('SELECT wertID FROM werte WHERE wertID = ? LIMIT 1;',
+            [req.params.id],
+            (err, result) => {
+                if (err) {
+                    return res.status(400).send({
+                        message: err.sqlMessage,
+                    });
+                } else if (result.length <= 0) {
+                    return res.status(404).send({
+                        message: 'Kein Wert gefunden.',
+                    });
+                }
+                db.query('DELETE FROM werte WHERE wertID = ?;',
+                    [req.params.id],
+                    (delError, delResult) => {
+                        if (delError) {
+                            return res.status(400).send({
+                                message: delError.sqlMessage,
+                            });
+                        }
+                        return res.status(200).send({
+                            message: "Erfolgreich gelöscht"
+                        });
+                    }
+                )
+            }
+        )
+    } else {
+        return res.status(401).send({
+            message: 'Unzureichende Berechtigungen!',
+        });
+    }
+});
+
 // Template functions
 // router.get('/categories', (req, res, next) => {
 //     db.query('SELECT categoryID, categoryName FROM categories ORDER BY categoryName ASC;',
