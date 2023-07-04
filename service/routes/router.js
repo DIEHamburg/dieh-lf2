@@ -335,7 +335,7 @@ router.get('/devices/:filter', userMiddleware.isLoggedIn, userMiddleware.isAdmin
     // Admin want all devices
     } else if (    res.isAdmin 
                 && req.params.filter === "0" ) {
-        db.query('SELECT geraetID, geraetName, g.kategorieID, kategorieName, hersteller, nettoEK, nettoVK, mwstVK, bruttoVK FROM geraete AS g LEFT JOIN kategorien AS k ON g.kategorieID = k.kategorieID WHERE g.loeschkennzeichen = 0 ORDER BY geraetName ASC;',
+        db.query('SELECT geraetID, geraetName, g.kategorieID, kategorieName, hersteller, nettoEK, nettoVK, bruttoVK, mwstVK, bruttoVK FROM geraete AS g LEFT JOIN kategorien AS k ON g.kategorieID = k.kategorieID WHERE g.loeschkennzeichen = 0 ORDER BY geraetName ASC;',
             (err, result) => {
                 if (err) {
                     return res.status(400).send({
