@@ -2,20 +2,20 @@
 _onInit();
 
 function _onInit () {
-    addContent();
+    addContentD();
 }
 
-function addContent () {
-    let contentDiv = document.getElementById('contentOverview');
+function addContentD () {
+    let path = "/devices";
 
-    contentDiv.innerHTML = "";
+    getRequest(path, "0").then( function(output){
+        let cDiv = document.getElementById("contentOverviewInner");
+        let cRow = document.createElement('div');
 
-    for(let i = 0; i < 8; i++) {
-        let div = document.createElement('div');
-        let text = document.createElement('p');
-
-        contentDiv.appendChild(div);
-
-        div.appendChild(text);
-    }
+        if (output.status >= 300) {
+            console.log(output.message);
+        } else {
+            cDiv.appendChild(cRow);
+        }
+    });
 }
