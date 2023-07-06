@@ -2,7 +2,7 @@
 _onInit();
 
 function _onInit () {
-    addContent();
+    addContentD();
 }
 function openCreateCatDialog() {
     document.getElementById('createCatDialog').showModal();
@@ -17,7 +17,7 @@ function onCreateDevDialogClose() {
     onDialogClose('createDevDialog');
 }
 
-function addContent () {
+function addContentD () {
     let path = "/devices";
 
     getRequest(path, "0").then( function(output){
@@ -54,6 +54,58 @@ function addContent () {
         }
     });
 }
+
+function addContentU () {
+    let path = "/users";
+    getRequest(path, "0").then( function(output){
+        if (output.status >= 300) {
+            console.log(output.message);
+        } else {
+            let oTable = document.getElementById("contentOverviewTable"),
+                oData = output.data;
+            oTable.innerHTML = "";
+            for (let i = 0; i < oData.length; i++) {
+                let cRow = document.createElement('tr'),
+                    cCell = document.createElement("td"),
+                    cButton = document.createElement("button");
+                oTable.appendChild(cRow);
+                cCell.innerHTML = oData[i].firstName + " " + oData[i].lastName;
+                if (oData[i].firma !== null && oData[i].firma !== "") {
+                    cCell.innerHTML = cCell.innerHTML + " (" + oData[i].firma + ")";
+                }
+                cRow.appendChild(cCell);
+                cCell = document.createElement("td");
+                cCell.innerHTML = oData[i].username;
+                cRow.appendChild(cCell);
+                cCell = document.createElement("td");
+                cRow.appendChild(cCell);
+                cButton.innerHTML = "Bearbeiten"
+                cButton.onclick = function(){onOpenEditUser(oData[i].username)};
+                cCell.appendChild(cButton);
+                cButton = document.createElement("button");
+                cButton.innerHTML = "Löschen"
+                cButton.onclick = function(){onRemoveUser(oData[i].username)};
+                cCell.appendChild(cButton);
+            }
+        }
+    });
+}
+
+function onSelectOption () {
+    let oSelect = document.getElementById("optionSelect");
+    switch (oSelect.value) {
+        case "Kunden":
+            addContentU();
+            break;
+        case "Geräte":
+            addContentD();
+            break;
+        case "Bestellungen":
+            // Not yet included
+            break;
+    }
+}
+
 function onCreateCategory () {
     let kategorieName   = document.getElementById("categoryName").value
         path            = "/category";
@@ -73,6 +125,7 @@ function onCreateCategory () {
         }
     });
 }
+
 function onCreateDevice () {
     let kategorieID     = document.getElementById("categoryName").selected.kategorieID,
         geraetName      = document.getElementById("deviceName").value,
@@ -113,7 +166,7 @@ function onRemoveDevice (dID) {
         if (output.status >= 300) {
             console.log(output.message);
         } else {
-            addContent();
+            addContentD();
             alert(output.message);
         }
     });
@@ -197,7 +250,7 @@ function onSaveEditDevices () {
         } else {
             alert(output.message);
             onCancelEditDevices();
-            addContent();
+            addContentD();
         }
     });
 }
@@ -215,7 +268,7 @@ function onRemoveUser (uID) {
             console.log(output.message);
         } else {
             alert(output.message);
-            addContent();
+            addContentU();
         }
     });
 }
