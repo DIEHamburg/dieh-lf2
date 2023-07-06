@@ -9,21 +9,29 @@ function onlogin () {
 
 function onLogDialogClose() {
     onDialogClose('logDialog');
+    document.getElementById("usernameLog").value = "";
+    document.getElementById("passwordLog").value = "";
 }
 function onRegDialogClose() {
     onDialogClose('regDialog');
+    document.getElementById("usernameReg").value        = "";
+    document.getElementById("companyNameReg").value     = "";
+    document.getElementById("firstNameReg").value       = "";
+    document.getElementById("lastNameReg").value        = "";
+    document.getElementById("passwordReg").value        = "";
+    document.getElementById("passwordRepeatReg").value  = "";
 }
 function switchToReg() {
-    onDialogClose('logDialog');
+    onLogDialogClose();
     document.getElementById('regDialog').showModal();
 }
 function switchToLog() {
-    onDialogClose('regDialog');
+    onRegDialogClose();
     document.getElementById('logDialog').showModal();
 }
 function onPressLogin () {
-    let username        = document.getElementById("username").value,
-        password        = document.getElementById("password").value,
+    let username        = document.getElementById("usernameLog").value,
+        password        = document.getElementById("passwordLog").value,
         path            = "/login";
         data            = {
             username, password
@@ -40,18 +48,18 @@ function onPressLogin () {
             console.log(output.message);
             document.cookie = "token=" + output.token + "; expires=" + expireDate;
             
-            onDialogClose('logRegDialog');
+            onLogDialogClose();
             alert(output.message);
         }
     });
 }
 function onPressRegister () {
-    let username        = document.getElementById("username").value,
-        firma           = document.getElementById("companyName").value,
-        firstName       = document.getElementById("firstName").value,
-        lastName        = document.getElementById("lastName").value,
-        password        = document.getElementById("password").value,
-        passwordRepeat  = document.getElementById("passwordRepeat").value,
+    let username        = document.getElementById("usernameReg").value,
+        firma           = document.getElementById("companyNameReg").value,
+        firstName       = document.getElementById("firstNameReg").value,
+        lastName        = document.getElementById("lastNameReg").value,
+        password        = document.getElementById("passwordReg").value,
+        passwordRepeat  = document.getElementById("passwordRepeatReg").value,
         path            = "/register";
         data            = {
             username: username,
@@ -71,7 +79,7 @@ function onPressRegister () {
             console.log(output.message);
             
             alert(output.message);
-            removeReg ();
+            onRegDialogClose();
         }
     });
 }

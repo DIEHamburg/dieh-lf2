@@ -11,12 +11,12 @@
         <main>
             <button onclick=onlogin() class="buttonMain">Hier anmelden</button>
             <dialog id="logDialog" class="shadow logRegDialog">
-                <button id="logDialogClose" onclick=onLogDialogClose() class="fa-solid fa-xmark buttonMain"></button>
+                <button id="logDialogClose" onclick=onLogDialogClose() class="fa-solid fa-xmark buttonMain" ></button>
                 <div id="login-home">
                     <label>Benutzername</label><br>
-                    <input id="username" class="inputLogReg"><br>
+                    <input id="usernameLog" class="inputLogReg"><br>
                     <label>Password</label><br>
-                    <input id="password" class="inputLogReg" type="password"><br>
+                    <input id="passwordLog" class="inputLogReg" type="password"><br>
                     <button class="buttonMain" onclick=onPressLogin()>Anmelden</button><br>
                     <b style="font-size: smaller;">Noch kein Kunden Konto? Jetzt <button onclick=switchToReg() class="buttonMain">hier registrieren</button> registrieren</b>
                 </div>
@@ -26,17 +26,17 @@
                 <div id="register-home">
                     <b style="font-size: larger;">Noch kein Kunden Konto? Jetzt hier registrieren:</b><br>
                     <label>Benutzername</label><br>
-                    <input id="username" class="inputLogReg"><br>
+                    <input id="usernameReg" class="inputLogReg"><br>
                     <label>Firmaname</label><br>
-                    <input id="companyName" class="inputLogReg"><br>
+                    <input id="companyNameReg" class="inputLogReg"><br>
                     <label>Vorname</label><br>
-                    <input id="firstName" class="inputLogReg"><br>
+                    <input id="firstNameReg" class="inputLogReg"><br>
                     <label>Nachname</label><br>
-                    <input id="lastName" class="inputLogReg"><br>
+                    <input id="lastNameReg" class="inputLogReg"><br>
                     <label>Password</label><br>
-                    <input  id="password" class="inputLogReg" type="password"><br>
+                    <input  id="passwordReg" class="inputLogReg" type="password"><br>
                     <label>Password wiederholen</label><br>
-                    <input  id="passwordRepeat" class="inputLogReg" type="password"><br>
+                    <input  id="passwordRepeatReg" class="inputLogReg" type="password"><br>
                     <button class="buttonMain" onclick=onPressRegister()>Registrieren</button><br>
                     <b style="font-size: smaller;">Bereits ein Kunden Konto? Jetzt <button onclick=switchToLog() class="buttonMain">hier</button> anmelden</b>
                 </div>
