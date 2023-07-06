@@ -2,13 +2,13 @@
 _onInit();
 
 function _onInit () {
-    addContentD();
+    addContent();
 }
 function openCreateCatDialog() {
     document.getElementById('createCatDialog').showModal();
 }
 function openCreateDevDialog() {
-    document.getElementById('createDevDialog').showModalD();
+    document.getElementById('createDevDialog').showModal();
 }
 function onCreateCatDialogClose() {
     onDialogClose('createCatDialog');
@@ -17,7 +17,7 @@ function onCreateDevDialogClose() {
     onDialogClose('createDevDialog');
 }
 
-function addContentD () {
+function addContent () {
     let path = "/devices";
 
     getRequest(path, "0").then( function(output){
@@ -113,7 +113,7 @@ function onRemoveDevice (dID) {
         if (output.status >= 300) {
             console.log(output.message);
         } else {
-            addContentD();
+            addContent();
             alert(output.message);
         }
     });
@@ -197,7 +197,7 @@ function onSaveEditDevices () {
         } else {
             alert(output.message);
             onCancelEditDevices();
-            addContentD();
+            addContent();
         }
     });
 }
@@ -215,7 +215,7 @@ function onRemoveUser (uID) {
             console.log(output.message);
         } else {
             alert(output.message);
-            addContentU();
+            addContent();
         }
     });
 }
