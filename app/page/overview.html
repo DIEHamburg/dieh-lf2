@@ -20,6 +20,34 @@
             	<input type="text" placeholder="Suche...">
                 <table id="contentOverviewTable" style="width: 100%;"></table>
             </div>
+            <dialog id="editDevicesDialog" class="shadow logRegDialog">
+                <h1 id="editDeviceTitle">Gerät bearbeiten</h1>
+                <h3>Geräteinfos</h3>
+                <label>Gerätebezeichnung</label>
+                <input id="editDeviceName">
+                <br>
+                <label>Kategorie</label>
+                <select id="editDeviceCategory">
+                </select>
+                <br>
+                <label>Hersteller</label>
+                <input id="editDeviceProducer">
+                <h3>Preise</h3>
+                <label>Einkaufspreis (Netto)</label>
+                <input id="editDevicePPrice">
+                <br>
+                <label>Verkaufspreis (Netto)</label>
+                <input id="editDeviceSPriceN">
+                <br>
+                <label>Verkaufspreis (Mehrwertsteuer 19%)</label>
+                <input id="editDeviceSPriceMwst">
+                <br>
+                <label>Verkaufspreis (Brutto)</label>
+                <input id="editDeviceSPriceB">
+                <br><br>
+                <button onclick=onSaveEditDevices()>Speichern</button>
+                <button onclick=onCancelEditDevices()>Abbrechen</button>
+            </dialog>
         </main>
         <footer></footer>
     </body>
