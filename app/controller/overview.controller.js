@@ -9,6 +9,25 @@ function openCreateCatDialog() {
 }
 function openCreateDevDialog() {
     document.getElementById('createDevDialog').showModal();
+    let oSelect         = document.getElementById("categorySelect");
+    oSelect.innerHTML   = "";
+    window.diehEditDevices = [];
+    getRequest("/categories", 0).then( function(output){
+        if (output.status >= 300) {
+            alert("Error in function 'onCreateDevice()'");
+        } else {
+            window.diehAllCategories = output.data;
+	        let oOption     = document.createElement("option");
+            oOption.value   = 0;
+            oSelect.appendChild(oOption);
+            window.diehAllCategories.forEach(e => {
+                oOption           = document.createElement("option");
+                oOption.value     = e.kategorieID;
+                oOption.innerHTML = e.kategorieName;
+                oSelect.appendChild(oOption);
+            });
+        }
+    })
 }
 function onCreateCatDialogClose() {
     onDialogClose('createCatDialog');
@@ -20,8 +39,6 @@ function onCreateDevDialogClose() {
     document.getElementById("producerName").value = "";
     document.getElementById("nettoEK").value = "";
     document.getElementById("nettoVK").value = "";
-    document.getElementById("mwstVK").value = "";
-    document.getElementById("bruttoVK").value = "";
 }
 
 function addContentD () {
@@ -173,22 +190,19 @@ function onCreateCategory () {
 }
 
 function onCreateDevice () {
-    let kategorieID     = document.getElementById("categoryName").selected.kategorieID,
+    
+    let kategorieID     = document.getElementById("categorySelect").value,
         geraetName      = document.getElementById("deviceName").value,
         hersteller      = document.getElementById("producerName").value,
         nettoEK         = document.getElementById("nettoEK").value,
         nettoVK         = document.getElementById("nettoVK").value,
-        mwstVK          = document.getElementById("mwstVK").value,
-        bruttoVK        = document.getElementById("bruttoVK").value
         path            = "/device";
         data            = {
             kategorieID: kategorieID,
             geraetName: geraetName,
             hersteller: hersteller,
             nettoEK: nettoEK,
-            nettoVK: nettoVK,
-            mwstVK: mwstVK,
-            bruttoVK: bruttoVK
+            nettoVK: nettoVK
         };
         
     postRequest(data, path).then( function(output){
