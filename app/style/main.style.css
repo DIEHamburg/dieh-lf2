@@ -50,38 +50,25 @@ footer {
     outline: none;
     border-bottom: 1px solid;
 }
-
-
-/* Login & Registration */
-.logRegDialog {
-    width: auto;
-    margin-left: 25%;
-    margin-right: 25%;
-    padding: 2rem;
-    border: none;
-    border-radius: 0.5rem;
-}
-.inputLogReg {
-    border: none;
-    border-bottom: 1px solid;
-    margin-bottom: 0.5rem;
-}
-.inputLogReg:focus, 
-.inputLogReg:active {
-    outline: none;
-    border-bottom: 1px solid;
-}
 /* Button Settings */
 .buttonMain {
     border: none;
     font-size: larger;
     cursor: pointer; 
 }
+.newOrderBtn {
+    font-size: larger;
+    border: none;
+    border-radius: 1rem;
+    cursor: pointer;
+    padding: 7%;
+    margin-bottom: 4%;
+    display: flex;
+    justify-content: space-between;
+}
 /* 
     IDs
 */
-
-
 #headerBar a{
     font-size: 14pt;
     text-transform: capitalize;

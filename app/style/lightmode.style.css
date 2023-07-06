@@ -30,6 +30,10 @@ footer {
     color: black;
     background-color: transparent;
 }
+.newOrderBtn {
+    color: black;
+    background-color: white;
+}
 /* 
     IDs
 */
