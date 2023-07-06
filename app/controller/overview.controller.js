@@ -32,11 +32,11 @@ function addContentD () {
                 cCell = document.createElement("td");
                 cRow.appendChild(cCell);
                 cButton.innerHTML = "Bearbeiten"
-                cButton.onclick = function(){onRemoveDevice(oData[i].geraetID)};
+                cButton.onclick = function(){onOpenEditDevice(oData[i].geraetID)};
                 cCell.appendChild(cButton);
                 cButton = document.createElement("button");
                 cButton.innerHTML = "Löschen"
-                cButton.onclick = function(){onOpenEditDevice(oData[i].geraetID)};
+                cButton.onclick = function(){onRemoveDevice(oData[i].geraetID)};
                 cCell.appendChild(cButton);
             }
         }
@@ -73,11 +73,11 @@ function addContentU () {
                 cCell = document.createElement("td");
                 cRow.appendChild(cCell);
                 cButton.innerHTML = "Bearbeiten"
-                cButton.onclick = function(){onRemoveUser(oData[i].username)};
+                cButton.onclick = function(){onOpenEditUser(oData[i].username)};
                 cCell.appendChild(cButton);
                 cButton = document.createElement("button");
                 cButton.innerHTML = "Löschen"
-                cButton.onclick = function(){onOpenEditUser(oData[i].username)};
+                cButton.onclick = function(){onRemoveUser(oData[i].username)};
                 cCell.appendChild(cButton);
             }
         }
