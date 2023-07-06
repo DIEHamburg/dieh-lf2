@@ -4,6 +4,18 @@ _onInit();
 function _onInit () {
     addContentD();
 }
+function openCreateCatDialog() {
+    document.getElementById('createCatDialog').showModal();
+}
+function openCreateDevDialog() {
+    document.getElementById('createDevDialog').showModal();
+}
+function onCreateCatDialogClose() {
+    onDialogClose('createCatDialog');
+}
+function onCreateDevDialogClose() {
+    onDialogClose('createDevDialog');
+}
 
 function addContentD () {
     let path = "/devices";
@@ -45,22 +57,17 @@ function addContentD () {
 
 function addContentU () {
     let path = "/users";
-
     getRequest(path, "0").then( function(output){
-
         if (output.status >= 300) {
             console.log(output.message);
         } else {
             let oTable = document.getElementById("contentOverviewTable"),
                 oData = output.data;
-
             oTable.innerHTML = "";
-
             for (let i = 0; i < oData.length; i++) {
                 let cRow = document.createElement('tr'),
                     cCell = document.createElement("td"),
                     cButton = document.createElement("button");
-
                 oTable.appendChild(cRow);
                 cCell.innerHTML = oData[i].firstName + " " + oData[i].lastName;
                 if (oData[i].firma !== null && oData[i].firma !== "") {
@@ -86,7 +93,6 @@ function addContentU () {
 
 function onSelectOption () {
     let oSelect = document.getElementById("optionSelect");
-
     switch (oSelect.value) {
         case "Kunden":
             addContentU();
@@ -98,6 +104,58 @@ function onSelectOption () {
             // Not yet included
             break;
     }
+}
+
+function onCreateCategory () {
+    let kategorieName   = document.getElementById("categoryName").value
+        path            = "/category";
+        data            = {
+            kategorieName: kategorieName
+        };
+        
+    postRequest(data, path).then( function(output){
+        if (output.status >= 300) {
+            console.log(output.message);
+            
+            alert(output.message);
+        } else {
+            console.log(output.message);
+            
+            alert(output.message);
+        }
+    });
+}
+
+function onCreateDevice () {
+    let kategorieID     = document.getElementById("categoryName").selected.kategorieID,
+        geraetName      = document.getElementById("deviceName").value,
+        hersteller      = document.getElementById("producerName").value,
+        nettoEK         = document.getElementById("nettoEK").value,
+        nettoVK         = document.getElementById("nettoVK").value,
+        mwstVK          = document.getElementById("mwstVK").value,
+        bruttoVK        = document.getElementById("bruttoVK").value
+        path            = "/device";
+        data            = {
+            kategorieID: kategorieID,
+            geraetName: geraetName,
+            hersteller: hersteller,
+            nettoEK: nettoEK,
+            nettoVK: nettoVK,
+            mwstVK: mwstVK,
+            bruttoVK: bruttoVK
+        };
+        
+    postRequest(data, path).then( function(output){
+        if (output.status >= 300) {
+            console.log(output.message);
+            
+            alert(output.message);
+        } else {
+            console.log(output.message);
+            
+            alert(output.message);
+        }
+    });
 }
 
 // Remove User

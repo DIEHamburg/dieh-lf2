@@ -109,6 +109,4 @@ async function deleteRequest(path) {
 
 function onDialogClose(id) {
     document.getElementById(id).close();
-    document.getElementById("register-home").innerHTML = "";
-    document.getElementById("login-home").innerHTML = "";
 }
