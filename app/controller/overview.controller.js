@@ -370,5 +370,59 @@ function onRemoveUser (uID) {
 
 // Edit User
 function onOpenEditUser (uID) {
+    let path = "/user/" + uID;
+    document.getElementById("editUserDialog").showModal();
+    window.diehEditUsers = [];
+    getRequest(path, "").then( function(output){
+        let title = document.getElementById("editUserTitle"),
+            fName = document.getElementById("editUserFirstName"),
+            lName = document.getElementById("editUserLastName"),
+            company = document.getElementById("editUserCompanyName"),
+            discount = document.getElementById("editUserDiscount"),
+            isAdmin = document.getElementById("editUserIsAdmin");
 
+        if (output.status >= 300) {
+            alert(output.message);
+        } else {
+            window.diehEditUsers    = output.data[0];
+            let oData               = window.diehEditUsers;
+            title.innerHTML         = "User " + oData.username + "bearbeiten";
+            fName.value             = oData.firstName;
+            lName.value             = oData.lastName;
+            company.value           = oData.firma;
+            discount.value          = oData.kundenrabatt;
+            isAdmin.checked         = oData.isAdmin;
+        }
+    })
+}
+
+function onCancelEditUser () {
+    document.getElementById("editUserDialog").close();
+}
+
+function onSaveEditUser () {
+    let path = "/user/" + window.diehEditUsers.username,
+        fName = document.getElementById("editUserFirstName"),
+        lName = document.getElementById("editUserLastName"),
+        company = document.getElementById("editUserCompanyName"),
+        discount = document.getElementById("editUserDiscount"),
+        isAdmin = document.getElementById("editUserIsAdmin"),
+        data;
+
+    data = {
+        firstName: fName.value,
+        lastName: lName.value,
+        firma: company.value,
+        kundenrabatt: discount.value,
+        isAdmin: isAdmin.checked
+    }
+    updateRequest(data, path).then( function(output){
+        if (output.status >= 300) {
+            alert(output.message);
+        } else {
+            alert(output.message);
+            onCancelEditUser();
+            addContentU();
+        }
+    });
 }

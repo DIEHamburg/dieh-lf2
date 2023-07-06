@@ -147,95 +147,44 @@ router.get('/user/:id', userMiddleware.isLoggedIn, userMiddleware.isAdmin, (req,
     }
 });
 
-router.put('/user/:id', userMiddleware.isLoggedIn, userMiddleware.isAdmin, userMiddleware.validateNewPassword, (req, res, next) => {
+router.put('/user/:id', userMiddleware.isLoggedIn, userMiddleware.isAdmin, (req, res, next) => {
     if (res.isAdmin) {
-        bcrypt.hash(req.body.password, 10, (err, passHash) => {
-            if (err) {
-                return res.status(500).send({
-                    message: err.sqlMessage,
-                });
-            }
-            db.query('UPDATE users SET firstName = ?, lastName = ?, firma = ?, password = ?, kundenrabatt = ?, isAdmin = ? WHERE username = ? AND loeschkennzeichen = 0;',
-                [req.body.firstName, req.body.lastName, req.body.firma, passHash,
-                req.body.kundenrabatt, req.body.isAdmin, req.params.id],
-                (err, result) => {
-                    if (err) {
-                        return res.status(400).send({
-                            message: err.sqlMessage,
-                        });
-                    } else if (result.length === 0) {
-                        return res.status(204).send({
-                            message: "Keine Daten gefunden.",
-                        })
-                    } else {
-                        db.query('SELECT uuid, username, firstName, lastName, registered, firma, lastLogin, kundenrabatt, isAdmin FROM users WHERE username = ? AND loeschkennzeichen = 0 LIMIT 1;',
-                            [req.params.id],
-                            (errT, resultT) => {
-                                if (errT) {
-                                    return res.status(400).send({
-                                        message: errT.sqlMessage,
-                                    });
-                                } else if (resultT.length === 0) {
-                                    return res.status(204).send({
-                                        message: "Keine Daten gefunden.",
-                                    })
-                                } else {
-                                    return res.status(200).send({
-                                        message: "Erfolgreich",
-                                        data: result,
-                                        user: resultT
-                                    });
-                                }
+        db.query('UPDATE users SET firstName = ?, lastName = ?, firma = ?, kundenrabatt = ?, isAdmin = ? WHERE username = ? AND loeschkennzeichen = 0;',
+            [req.body.firstName, req.body.lastName, req.body.firma,
+            req.body.kundenrabatt, req.body.isAdmin, req.params.id],
+            (err, result) => {
+                if (err) {
+                    return res.status(400).send({
+                        message: err.sqlMessage,
+                    });
+                } else if (result.length === 0) {
+                    return res.status(204).send({
+                        message: "Keine Daten gefunden.",
+                    })
+                } else {
+                    db.query('SELECT uuid, username, firstName, lastName, registered, firma, lastLogin, kundenrabatt, isAdmin FROM users WHERE username = ? AND loeschkennzeichen = 0 LIMIT 1;',
+                        [req.params.id],
+                        (errT, resultT) => {
+                            if (errT) {
+                                return res.status(400).send({
+                                    message: errT.sqlMessage,
+                                });
+                            } else if (resultT.length === 0) {
+                                return res.status(204).send({
+                                    message: "Keine Daten gefunden.",
+                                })
+                            } else {
+                                return res.status(200).send({
+                                    message: "Erfolgreich",
+                                    data: result,
+                                    user: resultT
+                                });
                             }
-                        )
-                    }
+                        }
+                    )
                 }
-            )
-        });
-    } else if (req.params.id === req.userData.username) {
-        bcrypt.hash(req.body.password, 10, (err, passHash) => {
-            if (err) {
-                return res.status(500).send({
-                    message: err.sqlMessage,
-                });
             }
-            db.query('UPDATE users SET firstName = ?, lastName = ?, firma = ?, password = ? WHERE username = ? AND loeschkennzeichen = 0;',
-                [req.body.firstName, req.body.lastName, req.body.firma,
-                passHash, req.params.id],
-                (err, result) => {
-                    if (err) {
-                        return res.status(400).send({
-                            message: err.sqlMessage,
-                        });
-                    } else if (result.length === 0) {
-                        return res.status(204).send({
-                            message: "Keine Daten gefunden.",
-                        })
-                    } else {
-                        db.query('SELECT uuid, username, firstName, lastName, registered, firma, lastLogin, kundenrabatt, isAdmin FROM users WHERE username = ? AND loeschkennzeichen = 0 LIMIT 1;',
-                            [req.params.id],
-                            (errT, resultT) => {
-                                if (errT) {
-                                    return res.status(400).send({
-                                        message: errT.sqlMessage,
-                                    });
-                                } else if (resultT.length === 0) {
-                                    return res.status(204).send({
-                                        message: "Keine Daten gefunden.",
-                                    })
-                                } else {
-                                    return res.status(200).send({
-                                        message: "Erfolgreich",
-                                        data: result,
-                                        user: resultT
-                                    });
-                                }
-                            }
-                        )
-                    }
-                }
-            )
-        });
+        )
     } else {
         return res.status(401).send({
             message: 'Unzureichende Berechtigungen!',

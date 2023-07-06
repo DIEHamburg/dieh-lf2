@@ -8,10 +8,11 @@
         <header></header>
         <main>
             <div style="width: 20%; display: flex; justify-content: space-between;"> 
-                <button onclick=openCreateCatDialog() class="buttonMain">Gruppe hinzufügen</button>
+                <button onclick=openCreateCatDialog() class="buttonMain">Kategorie hinzufügen</button>
                 <button onclick=openCreateDevDialog() class="buttonMain">Geräte hinzufügen</button>
                 <select id="optionSelect" onchange=onSelectOption()>
                     <option>Geräte</option>
+                    <option>Kategorien</option>
                     <option>Kunden</option>
                     <option>Bestellungen</option>
                 </select>
@@ -19,66 +20,85 @@
             <div id="contentOverview" style="width: 80%; text-align: center;">
             	<input type="text" placeholder="Suche...">
                 <table id="contentOverviewTable" style="width: 100%;"></table>
-           </div>
-           <dialog id="createCatDialog" class="shadow logRegDialog">
-            <button id="createDialogClose" onclick=onCreateCatDialogClose() class="fa-solid fa-xmark buttonMain"></button>
-            <div id="createCatDialog">
-                <label>Kategorie Bezeichnung</label><br>
-                <input id="categoryName" class="inputLogReg"><br>
-                <button class="buttonMain" onclick=onCreateCategory()>Erstellen</button><br>
             </div>
-        </dialog>
-        <dialog id="createDevDialog" class="shadow logRegDialog">
-            <button id="createDialogClose" onclick=onCreateDevDialogClose() class="fa-solid fa-xmark buttonMain"></button>
-            <div id="createDevDialog">
-                <label>Kategorie Bezeichnung</label><br>
-                <select id="categoryName" class="inputLogReg">
-                    <option>Kategorie 1</option>
-                </select><br>
-                <label>Geräte Bezeichnung</label><br>
-                <input id="deviceName" class="inputLogReg"><br>
-                <label>Hersteller</label><br>
-                <input id="producerName" class="inputLogReg"><br>
-                <label>Netto Einkauf</label><br>
-                <input id="nettoEK" class="inputLogReg"><br>
-                <label>Netto Verkauf</label><br>
-                <input id="nettoVK" class="inputLogReg"><br>
-                <label>Mwst Verkauf</label><br>
-                <input id="mwstVK" class="inputLogReg"><br>
-                <label>Brutto Verkauf</label><br>
-                <input id="bruttoVK" class="inputLogReg"><br>
-                <button class="buttonMain" onclick=onCreateDevice()>Erstellen</button><br>
-            </div>
-        </dialog>
-        <dialog id="editDevicesDialog" class="shadow logRegDialog">
-            <h1 id="editDeviceTitle">Gerät bearbeiten</h1>
-            <h3>Geräteinfos</h3>
-            <label>Gerätebezeichnung</label>
-            <input id="editDeviceName">
-            <br>
-            <label>Kategorie</label>
-            <select id="editDeviceCategory">
-            </select>
-            <br>
-            <label>Hersteller</label>
-            <input id="editDeviceProducer">
-            <h3>Preise</h3>
-            <label>Einkaufspreis (Netto)</label>
-            <input id="editDevicePPrice">
-            <br>
-            <label>Verkaufspreis (Netto)</label>
-            <input id="editDeviceSPriceN">
-            <br>
-            <label>Verkaufspreis (Mehrwertsteuer 19%)</label>
-            <input id="editDeviceSPriceMwst">
-            <br>
-            <label>Verkaufspreis (Brutto)</label>
-            <input id="editDeviceSPriceB">
-            <h3>Eigenschaften</h3>
-            <table id="editDevicePropertiesTable" width="100%"></table><br>
-            <button onclick=onSaveEditDevices()>Speichern</button>
-            <button onclick=onCancelEditDevices()>Abbrechen</button>
-        </dialog>
+            <dialog id="createCatDialog" class="shadow logRegDialog">
+                <button id="createDialogClose" onclick=onCreateCatDialogClose() class="fa-solid fa-xmark buttonMain"></button>
+                <div id="createCatDialog">
+                    <label>Kategorie Bezeichnung</label><br>
+                    <input id="categoryName" class="inputLogReg"><br>
+                    <button class="buttonMain" onclick=onCreateCategory()>Erstellen</button><br>
+                </div>
+            </dialog>
+            <dialog id="createDevDialog" class="shadow logRegDialog">
+                <button id="createDialogClose" onclick=onCreateDevDialogClose() class="fa-solid fa-xmark buttonMain"></button>
+                <div id="createDevDialog">
+                    <label>Kategorie Bezeichnung</label><br>
+                    <select id="categoryName" class="inputLogReg">
+                        <option>Kategorie 1</option>
+                    </select><br>
+                    <label>Geräte Bezeichnung</label><br>
+                    <input id="deviceName" class="inputLogReg"><br>
+                    <label>Hersteller</label><br>
+                    <input id="producerName" class="inputLogReg"><br>
+                    <label>Netto Einkauf</label><br>
+                    <input id="nettoEK" class="inputLogReg"><br>
+                    <label>Netto Verkauf</label><br>
+                    <input id="nettoVK" class="inputLogReg"><br>
+                    <label>Mwst Verkauf</label><br>
+                    <input id="mwstVK" class="inputLogReg"><br>
+                    <label>Brutto Verkauf</label><br>
+                    <input id="bruttoVK" class="inputLogReg"><br>
+                    <button class="buttonMain" onclick=onCreateDevice()>Erstellen</button><br>
+                </div>
+            </dialog>
+            <dialog id="editDevicesDialog" class="shadow logRegDialog">
+                <h1 id="editDeviceTitle">Gerät bearbeiten</h1>
+                <h3>Geräteinfos</h3>
+                <label>Gerätebezeichnung</label>
+                <input id="editDeviceName">
+                <br>
+                <label>Kategorie</label>
+                <select id="editDeviceCategory">
+                </select>
+                <br>
+                <label>Hersteller</label>
+                <input id="editDeviceProducer">
+                <h3>Preise</h3>
+                <label>Einkaufspreis (Netto)</label>
+                <input id="editDevicePPrice">
+                <br>
+                <label>Verkaufspreis (Netto)</label>
+                <input id="editDeviceSPriceN">
+                <br>
+                <label>Verkaufspreis (Mehrwertsteuer 19%)</label>
+                <input id="editDeviceSPriceMwst">
+                <br>
+                <label>Verkaufspreis (Brutto)</label>
+                <input id="editDeviceSPriceB">
+                <h3>Eigenschaften</h3>
+                <table id="editDevicePropertiesTable" width="100%"></table><br>
+                <button onclick=onSaveEditDevices()>Speichern</button>
+                <button onclick=onCancelEditDevices()>Abbrechen</button>
+            </dialog>
+            <dialog id="editUserDialog" class="shadow logRegDialog">
+                <h1 id="editUserTitle">User bearbeiten</h1>
+                <label>Vor- & Nachname</label>
+                <br>
+                <input id="editUserFirstName">
+                <input id="editUserLastName">
+                <br>
+                <label>Firma</label>
+                <input id="editUserCompanyName">
+                <br>
+                <label>Kundenrabatt (%)</label>
+                <input type="number" id="editUserDiscount">
+                <br>
+                <label>Admin</label>
+                <input type="checkbox" id="editUserIsAdmin">
+                <br><br>
+                <button onclick=onSaveEditUser()>Speichern</button>
+                <button onclick=onCancelEditUser()>Abbrechen</button>
+            </dialog>
         </main>
         <footer></footer>
     </body>
