@@ -91,6 +91,41 @@ function addContentU () {
     });
 }
 
+function addContentC () {
+    let path = "/categories";
+
+    getRequest(path, "0").then( function(output){
+
+        if (output.status >= 300) {
+            console.log(output.message);
+        } else {
+            let oTable = document.getElementById("contentOverviewTable"),
+                oData = output.data;
+
+            oTable.innerHTML = "";
+
+            for (let i = 0; i < oData.length; i++) {
+                let cRow = document.createElement('tr'),
+                    cCell = document.createElement("td"),
+                    cButton = document.createElement("button");
+
+                oTable.appendChild(cRow);
+                cCell.innerHTML = oData[i].kategorieName;
+                cRow.appendChild(cCell);
+                cCell = document.createElement("td");
+                cRow.appendChild(cCell);
+                cButton.innerHTML = "Bearbeiten"
+                cButton.onclick = function(){onOpenEditCategory(oData[i].kategorieID)};
+                cCell.appendChild(cButton);
+                cButton = document.createElement("button");
+                cButton.innerHTML = "Löschen"
+                cButton.onclick = function(){onRemoveCategory(oData[i].kategorieID)};
+                cCell.appendChild(cButton);
+            }
+        }
+    });
+}
+
 function onSelectOption () {
     let oSelect = document.getElementById("optionSelect");
     switch (oSelect.value) {
@@ -102,6 +137,9 @@ function onSelectOption () {
             break;
         case "Bestellungen":
             // Not yet included
+            break;
+        case "Kategorien":
+            addContentC();
             break;
     }
 }
@@ -423,6 +461,23 @@ function onSaveEditUser () {
             alert(output.message);
             onCancelEditUser();
             addContentU();
+        }
+    });
+}
+
+function onOpenEditCategory () {
+
+}
+
+function onRemoveCategory (cID) {
+    let path = "/category/" + cID;
+
+    deleteRequest(path).then( function(output){
+        if (output.status >= 300) {
+            console.log(output.message);
+        } else {
+            alert(output.message);
+            addContentC();
         }
     });
 }
