@@ -395,10 +395,35 @@ router.get('/device/:id', userMiddleware.isLoggedIn, userMiddleware.isAdmin, (re
                         message: "Keine Daten gefunden.",
                     })
                 } else {
-                    return res.status(200).send({
-                        message: "Erfolgreich",
-                        data: result
-                    });
+                    result[0].properties = [];
+                    db.query('SELECT e.eigenschaftID, e.kategorieID, eigenschaft, wertID, w.geraetID, wert FROM eigenschaften AS e LEFT JOIN werte AS w ON w.eigenschaftID = e.eigenschaftID WHERE e.loeschkennzeichen = 0 AND e.kategorieID = ? AND (w.geraetID = ? OR w.geraetID IS NULL)',
+                        [result[0].kategorieID, req.params.id],
+                        (errT, resultT) => {
+                            if (errT) {
+                                return res.status(400).send({
+                                    message: errT.sqlMessage,
+                                });
+                            } else if (resultT.length === 0) {
+                                return res.status(200).send({
+                                    message: "Erfolgreich",
+                                    data: result
+                                });
+                            } else {
+                                result[0].properties = resultT;
+
+
+                                return res.status(200).send({
+                                    message: "Erfolgreich",
+                                    data: result
+                                });
+                            }
+                        }
+                    )
+
+                    // return res.status(200).send({
+                    //     message: "Erfolgreich",
+                    //     data: result
+                    // });
                 }
             }
         )
@@ -918,15 +943,15 @@ router.post('/value', userMiddleware.isLoggedIn, userMiddleware.isAdmin, (req, r
                                                 message: "Die EIgenschaft oder das Gerät ist der Kategorie nicht zugewiesen.",
                                             })
                                         } else {
-                                            db.query('INSERT INTO werte (eigenschaftID, geraetID, wert, einheit) VALUES (?, ?, ?, ?);',
-                                                [req.body.eigenschaftID, req.body.geraetID, req.body.wert, req.body.einheit],
+                                            db.query('INSERT INTO werte (eigenschaftID, geraetID, wert) VALUES (?, ?, ?);',
+                                                [req.body.eigenschaftID, req.body.geraetID, req.body.wert],
                                                 (err, result) => {
                                                     if (err) {
                                                         return res.status(400).send({
                                                             message: err.sqlMessage,
                                                         });
                                                     } else {
-                                                        db.query('SELECT wertID, w.eigenschaftID, eigenschaft, w.geraetID, geraetName, wert, einheit FROM werte AS w LEFT JOIN geraete AS g ON w.geraetID = g.geraetID LEFT JOIN eigenschaften AS e ON w.eigenschaftID = e.eigenschaftID WHERE wertID = @@IDENTITY LIMIT 1;',
+                                                        db.query('SELECT wertID, w.eigenschaftID, eigenschaft, w.geraetID, geraetName, wert FROM werte AS w LEFT JOIN geraete AS g ON w.geraetID = g.geraetID LEFT JOIN eigenschaften AS e ON w.eigenschaftID = e.eigenschaftID WHERE wertID = @@IDENTITY LIMIT 1;',
                                                             [req.params.id],
                                                             (errT, resultT) => {
                                                                 if (errT) {
@@ -956,15 +981,15 @@ router.post('/value', userMiddleware.isLoggedIn, userMiddleware.isAdmin, (req, r
                     )
                 } else {
                     // value exist already
-                    db.query('UPDATE werte SET wert = ?, einheit = ? WHERE wertID = ?;',
-                        [req.body.wert, req.body.einheit, resultV[0].wertID],
+                    db.query('UPDATE werte SET wert = ? WHERE wertID = ?;',
+                        [req.body.wert, resultV[0].wertID],
                         (err, result) => {
                             if (err) {
                                 return res.status(400).send({
                                     message: err.sqlMessage,
                                 });
                             } else {
-                                db.query('SELECT wertID, w.eigenschaftID, eigenschaft, w.geraetID, geraetName, wert, einheit FROM werte AS w LEFT JOIN geraete AS g ON w.geraetID = g.geraetID LEFT JOIN eigenschaften AS e ON w.eigenschaftID = e.eigenschaftID WHERE wertID = ? LIMIT 1;',
+                                db.query('SELECT wertID, w.eigenschaftID, eigenschaft, w.geraetID, geraetName, wert FROM werte AS w LEFT JOIN geraete AS g ON w.geraetID = g.geraetID LEFT JOIN eigenschaften AS e ON w.eigenschaftID = e.eigenschaftID WHERE wertID = ? LIMIT 1;',
                                     [resultV[0].wertID],
                                     (errT, resultT) => {
                                         if (errT) {
@@ -1004,15 +1029,15 @@ router.put('/value/:id', userMiddleware.isLoggedIn, userMiddleware.isAdmin, (req
         req.body.eigenschaftID = parseFloat(req.body.eigenschaftID);
         req.body.geraetID = parseFloat(req.body.geraetID);
 
-        db.query('UPDATE werte SET wert = ?, einheit = ? WHERE eigenschaftID = ? AND geraetID = ?;',
-            [req.body.wert, req.body.einheit, req.body.eigenschaftID, req.body.geraetID],
+        db.query('UPDATE werte SET wert = ?, WHERE eigenschaftID = ? AND geraetID = ?;',
+            [req.body.wert, req.body.eigenschaftID, req.body.geraetID],
             (err, result) => {
                 if (err) {
                     return res.status(400).send({
                         message: err.sqlMessage,
                     });
                 } else {
-                    db.query('SELECT wertID, w.eigenschaftID, eigenschaft, w.geraetID, geraetName, wert, einheit FROM werte AS w LEFT JOIN geraete AS g ON w.geraetID = g.geraetID LEFT JOIN eigenschaften AS e ON w.eigenschaftID = e.eigenschaftID WHERE w.eigenschaftID = ? AND w.geraetID = ? LIMIT 1;',
+                    db.query('SELECT wertID, w.eigenschaftID, eigenschaft, w.geraetID, geraetName, wert FROM werte AS w LEFT JOIN geraete AS g ON w.geraetID = g.geraetID LEFT JOIN eigenschaften AS e ON w.eigenschaftID = e.eigenschaftID WHERE w.eigenschaftID = ? AND w.geraetID = ? LIMIT 1;',
                         [req.body.eigenschaftID, req.body.geraetID],
                         (errT, resultT) => {
                             if (errT) {
@@ -1035,15 +1060,15 @@ router.put('/value/:id', userMiddleware.isLoggedIn, userMiddleware.isAdmin, (req
             }
         );
     } else {
-        db.query('UPDATE werte SET wert = ?, einheit = ? WHERE wertID = ?;',
-            [req.body.wert, req.body.einheit, req.params.id],
+        db.query('UPDATE werte SET wert = ? WHERE wertID = ?;',
+            [req.body.wert, req.params.id],
             (err, result) => {
                 if (err) {
                     return res.status(400).send({
                         message: err.sqlMessage,
                     });
                 } else {
-                    db.query('SELECT wertID, w.eigenschaftID, eigenschaft, w.geraetID, geraetName, wert, einheit FROM werte AS w LEFT JOIN geraete AS g ON w.geraetID = g.geraetID LEFT JOIN eigenschaften AS e ON w.eigenschaftID = e.eigenschaftID WHERE wertID = ? LIMIT 1;',
+                    db.query('SELECT wertID, w.eigenschaftID, eigenschaft, w.geraetID, geraetName, wert FROM werte AS w LEFT JOIN geraete AS g ON w.geraetID = g.geraetID LEFT JOIN eigenschaften AS e ON w.eigenschaftID = e.eigenschaftID WHERE wertID = ? LIMIT 1;',
                         [req.params.id],
                         (errT, resultT) => {
                             if (errT) {

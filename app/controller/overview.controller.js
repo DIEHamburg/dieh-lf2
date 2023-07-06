@@ -141,7 +141,11 @@ function onOpenEditDevice (dID) {
                     devicePurchPriceNetto   = document.getElementById("editDevicePPrice"),
                     deviceSellPriceNetto    = document.getElementById("editDeviceSPriceN"),
                     deviceSellPriceMwst     = document.getElementById("editDeviceSPriceMwst"),
-                    deviceSellPriceBrutto   = document.getElementById("editDeviceSPriceB");
+                    deviceSellPriceBrutto   = document.getElementById("editDeviceSPriceB"),
+                    devicePropertiesTable   = document.getElementById("editDevicePropertiesTable"),
+                    newTRow,
+                    newTCell,
+                    newInput;
         
                 if (output.status >= 300) {
                     window.diehEditDevices          = "";
@@ -154,6 +158,7 @@ function onOpenEditDevice (dID) {
                     deviceSellPriceMwst.value   	= "";
                     deviceSellPriceBrutto.value 	= "";
                     alert("Error in function 'onOpenEditDevice()'");
+                    devicePropertiesTable.innerHTML = "";
                 } else {
                     window.diehEditDevices          = output.data[0];
                     let oData                       = window.diehEditDevices;
@@ -164,15 +169,70 @@ function onOpenEditDevice (dID) {
                     deviceSellPriceNetto.value  	= oData.nettoVK;
                     deviceSellPriceMwst.value   	= oData.mwstVK;
                     deviceSellPriceBrutto.value 	= oData.bruttoVK;
+
+                    // Properties
+                    devicePropertiesTable.innerHTML = "";
+                    newTRow = document.createElement("tr");
+                    devicePropertiesTable.appendChild(newTRow);
+                    newTCell = document.createElement("th");
+                    newTCell.innerHTML = "Eigenschaft";
+                    newTRow.appendChild(newTCell);
+                    newTCell = document.createElement("th");
+                    newTCell.innerHTML = "Wert";
+                    newTRow.appendChild(newTCell);
+                    window.diehEditDevices.properties.forEach(e => {
+                        newTRow = document.createElement("tr");
+                        devicePropertiesTable.appendChild(newTRow);
+                        newTCell = document.createElement("th");
+                        newTCell.innerHTML = e.eigenschaft;
+                        newTRow.appendChild(newTCell);
+                        newTCell = document.createElement("th");
+                        newTRow.appendChild(newTCell);
+                        newInput = document.createElement("input");
+                        if (e.wert === null) {
+                            newInput.value = "";
+                            newInput.id = "editDeviceValue_p_" + e.eigenschaftID;
+                            newInput.onchange = function(){editDeviceCacheValue("p", e.eigenschaftID);}
+                        } else {
+                            newInput.value = e.wert;
+                            newInput.id = "editDeviceValue_v_" + e.wertID;
+                            newInput.onchange = function(){editDeviceCacheValue("v", e.wertID);}
+                        }
+                        newTCell.appendChild(newInput);
+                    });
                 }
             });
         }
     });
 }
 
+function editDeviceCacheValue (type, id) {
+    let wVar;
+    if (type === "p") {
+        if (!window.diehEditDevicesCreateValues) {
+            window.diehEditDevicesCreateValues = [];
+        }
+        wVar = window.diehEditDevicesCreateValues;
+    } else {
+        if (!window.diehEditDevicesUpdateValues) {
+            window.diehEditDevicesUpdateValues = [];
+        }
+        wVar = window.diehEditDevicesUpdateValues;
+    }
+    let objID = "editDeviceValue_" + type + "_" + id;
+    if (!wVar.find(fe => fe.id === id)) {
+        wVar.push({
+            id: id,
+            objID: objID
+        });
+    }
+}
+
 function onSaveEditDevices () {
-    let path = "/device/" + window.diehEditDevices.geraetID,
+    let path                    = "/device/" + window.diehEditDevices.geraetID,
         data,
+        vPath,
+        vData,
         deviceName              = document.getElementById("editDeviceName"),
         deviceCategory          = document.getElementById("editDeviceCategory"),
         deviceProducer          = document.getElementById("editDeviceProducer"),
@@ -185,7 +245,7 @@ function onSaveEditDevices () {
         hersteller: deviceProducer.value,
         nettoEK: devicePurchPriceNetto.value,
         nettoVK: deviceSellPriceNetto.value
-    }
+    },
     updateRequest(data, path).then( function(output){
         if (output.status >= 300) {
             alert(output.message);
@@ -195,6 +255,41 @@ function onSaveEditDevices () {
             addContentD();
         }
     });
+
+    vPath = "/value";
+    if (window.diehEditDevicesCreateValues) {
+        window.diehEditDevicesCreateValues.forEach(ve => {
+            vData = {
+                eigenschaftID: ve.id,
+                geraetID: window.diehEditDevices.geraetID,
+                wert: document.getElementById(ve.objID).value
+            }
+            postRequest(vData, vPath).then( function(output){
+                if (output.status >= 300) {
+                    alert(output.message);
+                } else {
+                    alert(output.message);
+                }
+            });
+        });
+    }
+    window.diehEditDevicesCreateValues = [];
+    if (window.diehEditDevicesUpdateValues) {
+        window.diehEditDevicesUpdateValues.forEach(ve => {
+            vPath = "/value/" + ve.id;
+            vData = {
+                wert: document.getElementById(ve.objID).value
+            }
+            updateRequest(vData, vPath).then( function(output){
+                if (output.status >= 300) {
+                    alert(output.message);
+                } else {
+                    alert(output.message);
+                }
+            });
+        });
+    }
+    window.diehEditDevicesUpdateValues = [];
 }
 
 function onCancelEditDevices () {
