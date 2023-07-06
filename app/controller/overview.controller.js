@@ -12,9 +12,16 @@ function openCreateDevDialog() {
 }
 function onCreateCatDialogClose() {
     onDialogClose('createCatDialog');
+    document.getElementById("categoryName").value = "";
 }
 function onCreateDevDialogClose() {
     onDialogClose('createDevDialog');
+    document.getElementById("deviceName").value = "";
+    document.getElementById("producerName").value = "";
+    document.getElementById("nettoEK").value = "";
+    document.getElementById("nettoVK").value = "";
+    document.getElementById("mwstVK").value = "";
+    document.getElementById("bruttoVK").value = "";
 }
 
 function addContentD () {
@@ -122,6 +129,7 @@ function onCreateCategory () {
             console.log(output.message);
             
             alert(output.message);
+            onCreateCatDialogClose();
         }
     });
 }
@@ -154,6 +162,7 @@ function onCreateDevice () {
             console.log(output.message);
             
             alert(output.message);
+            onCreateDevDialogClose();
         }
     });
 }
