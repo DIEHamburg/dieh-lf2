@@ -149,6 +149,9 @@ router.get('/user/:id', userMiddleware.isLoggedIn, userMiddleware.isAdmin, (req,
 
 router.put('/user/:id', userMiddleware.isLoggedIn, userMiddleware.isAdmin, (req, res, next) => {
     if (res.isAdmin) {
+        if (req.body.kundenrabatt === "") {
+            req.body.kundenrabatt = null
+        }
         db.query('UPDATE users SET firstName = ?, lastName = ?, firma = ?, kundenrabatt = ?, isAdmin = ? WHERE username = ? AND loeschkennzeichen = 0;',
             [req.body.firstName, req.body.lastName, req.body.firma,
             req.body.kundenrabatt, req.body.isAdmin, req.params.id],
@@ -311,15 +314,45 @@ router.get('/devices/:filter', userMiddleware.isLoggedIn, userMiddleware.isAdmin
                     return res.status(400).send({
                         message: err.sqlMessage,
                     });
-                } else if (result.length === 0) {
-                    return res.status(204).send({
-                        message: "Keine Daten gefunden."
-                    })
                 } else {
-                    return res.status(200).send({
-                        message: "Erfolgreich",
-                        data: result
-                    });
+                    db.query('SELECT geraetID, geraetName, g.kategorieID, kategorieName, hersteller, nettoEK, nettoVK, bruttoVK, mwstVK, bruttoVK FROM geraete AS g LEFT JOIN kategorien AS k ON g.kategorieID = k.kategorieID WHERE g.loeschkennzeichen = 0 ORDER BY geraetName ASC;',
+                        [req.params.filter],
+                        (Terr, Tresult) => {
+                            if (Terr) {
+                                return res.status(400).send({
+                                    message: Terr.sqlMessage,
+                                });
+                            } else if (Tresult.length === 0) {
+                                return res.status(200).send({
+                                    message: "Erfolgreich",
+                                    data: result
+                                });
+                            } else {
+                                result.forEach(e => {
+                                    e.selected = true;
+                                });
+                                // Tresult.forEach(e => {
+                                //     e.selected = false;
+                                // });
+                                for(let i = 0; i < Tresult.length; i++) {
+                                    if (result.find(fe => fe.geraetID === Tresult[i].geraetID)) {
+                                        Tresult.splice(i, 1);
+                                        i--;
+                                    }
+                                }
+                                // Tresult.forEach(function(item, index, object) {
+                                //     if (result.find(fe => fe.geraetID == item.geraetID)) {
+                                //       object.splice(index, 1);
+                                //     }
+                                //   });
+                                result = result.concat(Tresult);
+                                return res.status(200).send({
+                                    message: "Erfolgreich",
+                                    data: result
+                                });
+                            }
+                        }
+                    )
                 }
             }
         )
@@ -1058,6 +1091,123 @@ router.delete('/value/:id', userMiddleware.isLoggedIn, userMiddleware.isAdmin, (
                 }
                 db.query('DELETE FROM werte WHERE wertID = ?;',
                     [req.params.id],
+                    (delError, delResult) => {
+                        if (delError) {
+                            return res.status(400).send({
+                                message: delError.sqlMessage,
+                            });
+                        }
+                        return res.status(200).send({
+                            message: "Erfolgreich gelöscht"
+                        });
+                    }
+                )
+            }
+        )
+    } else {
+        return res.status(401).send({
+            message: 'Unzureichende Berechtigungen!',
+        });
+    }
+});
+
+router.post('/usersgeraete', userMiddleware.isLoggedIn, userMiddleware.isAdmin, (req, res, next) => {
+    if (!res.isAdmin) {
+        return res.status(401).send({
+            message: 'Unzureichende Berechtigungen!',
+        });
+    } else {
+        db.query('SELECT usersGeraeteID FROM usersGeraete WHERE geraetID = ? AND uuid = ? LIMIT 1;',
+            [req.body.geraetID, req.body.uuid],
+            (err, result) => {
+                if (err) {
+                    return res.status(400).send({
+                        message: err.sqlMessage,
+                    });
+                } else if (result.length === 0) {
+                    db.query("INSERT INTO usersGeraete (geraetID, uuid) VALUES (?, ?)",
+                        [req.body.geraetID, req.body.uuid],
+                        (CreateErr, CreateResult) => {
+                            if (CreateErr) {
+                                return res.status(400).send({
+                                    message: CreateErr.sqlMessage,
+                                });
+                            } else {
+                                db.query('SELECT usersGeraeteID, geraetID, uuid FROM usersGeraete WHERE usersGeraeteID = @@IDENTITY LIMIT 1;',
+                                    (CreateErr2, CreateResult2) => {
+                                        if (CreateErr2) {
+                                            return res.status(400).send({
+                                                message: CreateErr2.sqlMessage,
+                                            });
+                                        } else if (CreateResult2.length === 0) {
+                                            return res.status(404).send({
+                                                message: "Keine Daten gefunden.",
+                                            })
+                                        } else {
+                                            return res.status(200).send({
+                                                message: "Erstellt",
+                                                data: CreateResult2
+                                            });
+                                        }
+                                    }
+                                )
+                            }
+                        }
+                    );
+                } else {
+                    db.query('UPDATE usersGeraete SET geraetID = ?, uuid = ? WHERE usersGeraeteID = ?;',
+                        [req.body.geraetID, req.body.uuid, result[0].usersGeraeteID],
+                        (UpdateError, UpdateResult) => {
+                            if (UpdateError) {
+                                return res.status(400).send({
+                                    message: UpdateError.sqlMessage,
+                                });
+                            } else {
+                                db.query('SELECT usersGeraeteID, geraetID, uuid FROM usersGeraete WHERE usersGeraeteID = ? LIMIT 1;',
+                                    [result[0].usersGeraeteID],
+                                    (errT, resultT) => {
+                                        if (errT) {
+                                            return res.status(400).send({
+                                                message: errT.sqlMessage,
+                                            });
+                                        } else if (resultT.length === 0) {
+                                            return res.status(204).send({
+                                                message: "Keine Daten gefunden.",
+                                            })
+                                        } else {
+                                            return res.status(200).send({
+                                                message: "Erfolgreich",
+                                                data: result,
+                                                userdevice: resultT
+                                            });
+                                        }
+                                    }
+                                )
+                            }
+                        }
+                    )
+                }
+            }
+        )
+    }
+});
+
+router.delete('/usersgeraete/:geraetID/:uuid', userMiddleware.isLoggedIn, userMiddleware.isAdmin, (req, res, next) => {
+    if (res.isAdmin) {
+        db.query('SELECT usersGeraeteID FROM usersGeraete WHERE geraetID = ? AND uuid = ? LIMIT 1;',
+            [req.params.geraetID, req.params.uuid],
+            (err, result) => {
+                if (err) {
+                    return res.status(400).send({
+                        message: err.sqlMessage,
+                    });
+                } else if (result.length <= 0) {
+                    return res.status(404).send({
+                        message: 'Kein Wert gefunden.',
+                    });
+                }
+                db.query('DELETE FROM usersGeraete WHERE usersGeraeteID = ?;',
+                    [result[0].usersGeraeteID],
                     (delError, delResult) => {
                         if (delError) {
                             return res.status(400).send({

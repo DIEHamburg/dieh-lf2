@@ -90,9 +90,21 @@
                 <br>
                 <label>Admin</label>
                 <input type="checkbox" id="editUserIsAdmin">
-                <br><br>
+                <h3>Zugewiesene Geräte</h3>
+                <table id="editUsersDevicesTable" width="100%"></table><br>
                 <button onclick=onSaveEditUser()>Speichern</button>
                 <button onclick=onCancelEditUser()>Abbrechen</button>
+            </dialog>
+            <dialog id="editCategoryDialog" class="shadow logRegDialog">
+                <h1>Kategorie bearbeiten</h1>
+                <label>Kategoriebezeichnung</label>
+                <br>
+                <input id="editCategoryName">
+                <h3>Eigenschaften</h3>
+                <table id="editCategoryPropertiesTable" width="100%"></table>
+                <button onclick=onAddNewPropertyToCategory()>Eigenschaft hinzufügen</button><br><br>
+                <button onclick=onSaveEditCategory()>Speichern</button>
+                <button onclick=onCancelEditCategory()>Abbrechen</button>
             </dialog>
         </main>
         <footer></footer>

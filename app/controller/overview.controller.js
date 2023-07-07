@@ -445,9 +445,39 @@ function onOpenEditUser (uID) {
         if (output.status >= 300) {
             alert(output.message);
         } else {
+            let dPath = "/devices";
+
+            getRequest(dPath, output.data[0].uuid).then( function(dOutput){
+                let dTable = document.getElementById("editUsersDevicesTable");
+                dTable.innerHTML = "";
+                if (dOutput.status >= 300) {
+                    alert(dOutput.message);
+                } else {
+                    let dData = dOutput.data,
+                        dRow,
+                        dCell,
+                        dInput;
+                    
+                    dData.forEach(de => {
+                        dRow  = document.createElement("tr");
+                        dTable.appendChild(dRow);
+                        dCell = document.createElement("td");
+                        dRow.appendChild(dCell);
+                        dInput = document.createElement("input");
+                        dInput.type = "checkbox";
+                        dInput.checked = de.selected;
+                        dInput.id = "editUsersDevices_" + de.geraetID;
+                        dInput.onchange = function(){onChangeDevicesForUsers(de.geraetID, de.selected);}
+                        dCell.appendChild(dInput);
+                        dCell = document.createElement("td");
+                        dCell.innerHTML = de.kategorieName + " - " + de.geraetName + " (" + de.hersteller + ")"
+                        dRow.appendChild(dCell);
+                    });
+                }
+            });
             window.diehEditUsers    = output.data[0];
             let oData               = window.diehEditUsers;
-            title.innerHTML         = "User " + oData.username + "bearbeiten";
+            title.innerHTML         = "User " + oData.username + " bearbeiten";
             fName.value             = oData.firstName;
             lName.value             = oData.lastName;
             company.value           = oData.firma;
@@ -457,12 +487,39 @@ function onOpenEditUser (uID) {
     })
 }
 
+function onChangeDevicesForUsers (id, existingDevice) {
+    let wVar,
+        objID = "editUsersDevices_" + id;
+
+    if (existingDevice) {
+        if (!window.diehEditUsersDevicesUpdate) {
+            window.diehEditUsersDevicesUpdate = [];
+        }
+        wVar = window.diehEditUsersDevicesUpdate;
+
+    } else {
+        if (!window.diehEditUsersDevicesCreate) {
+            window.diehEditUsersDevicesCreate = [];
+        }
+        wVar = window.diehEditUsersDevicesCreate;
+    }
+
+    if (!wVar.find(fe => fe.id === id)) {
+        wVar.push({
+            id: id,
+            objID: objID
+        });
+    }
+}
+
 function onCancelEditUser () {
     document.getElementById("editUserDialog").close();
 }
 
 function onSaveEditUser () {
     let path = "/user/" + window.diehEditUsers.username,
+        dPath,
+        dData,
         fName = document.getElementById("editUserFirstName"),
         lName = document.getElementById("editUserLastName"),
         company = document.getElementById("editUserCompanyName"),
@@ -486,12 +543,43 @@ function onSaveEditUser () {
             addContentU();
         }
     });
+    if (window.diehEditUsersDevicesUpdate) {
+        window.diehEditUsersDevicesUpdate.forEach(de => {
+            if (!document.getElementById(de.objID).checked) {
+                dPath = "/usersgeraete/" + de.id + "/" + window.diehEditUsers.uuid;
+                deleteRequest(dPath).then( function(output){
+                    if (output.status >= 300) {
+                        alert(output.message);
+                    } else {
+                        alert(output.message);
+                    }
+                });
+            }
+        });
+    }
+    window.diehEditUsersDevicesUpdate = [];
+    dPath = "/usersgeraete";
+    if (window.diehEditUsersDevicesCreate) {
+        window.diehEditUsersDevicesCreate.forEach(de => {
+            if (document.getElementById(de.objID).checked) {
+                dData = {
+                    geraetID: de.id,
+                    uuid: window.diehEditUsers.uuid,
+                }
+                postRequest(dData, dPath).then( function(output){
+                    if (output.status >= 300) {
+                        alert(output.message);
+                    } else {
+                        alert(output.message);
+                    }
+                });
+            }
+        });
+    }
+    window.diehEditUsersDevicesCreate = [];
 }
 
-function onOpenEditCategory () {
-
-}
-
+// Remove Category
 function onRemoveCategory (cID) {
     let path = "/category/" + cID;
 
@@ -503,4 +591,163 @@ function onRemoveCategory (cID) {
             addContentC();
         }
     });
+}
+
+// Edit Category
+function onOpenEditCategory (cID) {
+    let path  = "/category/" + cID,
+        pPath = "/properties/" + cID;
+    document.getElementById("editCategoryDialog").showModal();
+    window.diehEditCategory = [];
+    getRequest(path, "").then( function(output){
+        let categoryName = document.getElementById("editCategoryName");
+        
+        if (output.status >= 300) {
+            alert(output.message);
+        } else {
+            getRequest(pPath, "").then( function(cOutput){
+                let pTable  = document.getElementById("editCategoryPropertiesTable"),
+                    pRow,
+                    pCell,
+                    pInput;
+                
+                pTable.innerHTML = "";
+                if (cOutput.status >= 300) {
+                    alert(cOutput.message);
+                } else {
+                    let cData = cOutput.data;
+                    pRow = document.createElement("tr");
+                    pTable.appendChild(pRow);
+                    pCell = document.createElement("th");
+                    pCell.innerHTML = "Eigenschaft";
+                    pRow.appendChild(pCell);
+                    cData.forEach(ce => {
+                        pRow = document.createElement("tr");
+                        pTable.appendChild(pRow);
+                        pCell = document.createElement("td");
+                        pRow.appendChild(pCell);
+                        pInput = document.createElement("input");
+                        pInput.id = "editCategoryProperty_" + ce.eigenschaftID;
+                        pInput.onchange = function(){onChangePropertyFromCategory(ce.eigenschaftID);}
+                        pInput.value = ce.eigenschaft
+                        pCell.appendChild(pInput);
+                    });
+                }
+            });
+            window.diehEditCategory = output.data[0];
+            let oData               = window.diehEditCategory;
+            categoryName.value      = oData.kategorieName;
+        }
+    });
+}
+
+function onChangePropertyFromCategory (id) {
+    let wVar,
+        objID = "editCategoryProperty_" + id;
+
+    if (!window.diehEditCategoriesEditProperties) {
+        window.diehEditCategoriesEditProperties = [];
+    }
+    wVar = window.diehEditCategoriesEditProperties;
+    if (!wVar.find(fe => fe.id === id)) {
+        wVar.push({
+            id: id,
+            objID: objID
+        });
+    }
+}
+
+function onAddNewPropertyToCategory () {
+    let pTable  = document.getElementById("editCategoryPropertiesTable"),
+        pRow,
+        pCell,
+        pInput,
+        nextRowID = "editCategoryProperty_new_" + (pTable.rows.length + 1),
+        wVar;
+    
+    if (!window.diehEditCategoriesNewProperties) {
+        window.diehEditCategoriesNewProperties = [];
+    }
+    wVar = window.diehEditCategoriesNewProperties;
+    pRow = document.createElement("tr");
+    pTable.appendChild(pRow);
+    pCell = document.createElement("td");
+    pRow.appendChild(pCell);
+    pInput = document.createElement("input");
+    pInput.id = nextRowID
+    pCell.appendChild(pInput);
+    wVar.push({
+        objID: nextRowID
+    });
+}
+
+function onCancelEditCategory () {
+    document.getElementById("editCategoryDialog").close();
+}
+
+function onSaveEditCategory () {
+    let path         = "/category/" + window.diehEditCategory.kategorieID,
+        pPath,
+        pData,
+        categoryName = document.getElementById("editCategoryName").value,
+        data;
+
+    data = {
+        kategorieName: categoryName
+    }
+    updateRequest(data, path).then( function(output){
+        if (output.status >= 300) {
+            alert(output.message);
+        } else {
+            onCancelEditCategory();
+            addContentC();
+        }
+    });
+    pPath = "/property";
+    if (window.diehEditCategoriesNewProperties) {
+        window.diehEditCategoriesNewProperties.forEach(pe => {
+            if (  document.getElementById(pe.objID).value !== ""
+               && document.getElementById(pe.objID).value !== null) {
+                pData = {
+                    eigenschaft: document.getElementById(pe.objID).value,
+                    kategorieID: window.diehEditCategory.kategorieID
+                }
+                postRequest(pData, pPath).then( function(output){
+                    if (output.status >= 300) {
+                        alert(output.message);
+                    } else {
+                        alert(output.message);
+                    }
+                });
+            }
+        });
+    }
+    if (window.diehEditCategoriesEditProperties) {
+        window.diehEditCategoriesEditProperties.forEach(pe => {
+            pPath = "/property/" + pe.id;
+            if (  document.getElementById(pe.objID).value !== ""
+               && document.getElementById(pe.objID).value !== null) {
+                pData = {
+                    eigenschaft: document.getElementById(pe.objID).value,
+                    kategorieID: window.diehEditCategory.kategorieID
+                }
+                updateRequest(pData, pPath).then( function(output){
+                    if (output.status >= 300) {
+                        alert(output.message);
+                    } else {
+                        alert(output.message);
+                    }
+                });
+            } else {
+                deleteRequest(pPath).then( function(output){
+                    if (output.status >= 300) {
+                        alert(output.message);
+                    } else {
+                        alert(output.message);
+                    }
+                });
+            }
+        });
+    }
+    window.diehEditCategoriesEditProperties = [];
 }
