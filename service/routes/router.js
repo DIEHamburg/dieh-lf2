@@ -147,95 +147,47 @@ router.get('/user/:id', userMiddleware.isLoggedIn, userMiddleware.isAdmin, (req,
     }
 });
 
-router.put('/user/:id', userMiddleware.isLoggedIn, userMiddleware.isAdmin, userMiddleware.validateNewPassword, (req, res, next) => {
+router.put('/user/:id', userMiddleware.isLoggedIn, userMiddleware.isAdmin, (req, res, next) => {
     if (res.isAdmin) {
-        bcrypt.hash(req.body.password, 10, (err, passHash) => {
-            if (err) {
-                return res.status(500).send({
-                    message: err.sqlMessage,
-                });
-            }
-            db.query('UPDATE users SET firstName = ?, lastName = ?, firma = ?, password = ?, kundenrabatt = ?, isAdmin = ? WHERE username = ? AND loeschkennzeichen = 0;',
-                [req.body.firstName, req.body.lastName, req.body.firma, passHash,
-                req.body.kundenrabatt, req.body.isAdmin, req.params.id],
-                (err, result) => {
-                    if (err) {
-                        return res.status(400).send({
-                            message: err.sqlMessage,
-                        });
-                    } else if (result.length === 0) {
-                        return res.status(204).send({
-                            message: "Keine Daten gefunden.",
-                        })
-                    } else {
-                        db.query('SELECT uuid, username, firstName, lastName, registered, firma, lastLogin, kundenrabatt, isAdmin FROM users WHERE username = ? AND loeschkennzeichen = 0 LIMIT 1;',
-                            [req.params.id],
-                            (errT, resultT) => {
-                                if (errT) {
-                                    return res.status(400).send({
-                                        message: errT.sqlMessage,
-                                    });
-                                } else if (resultT.length === 0) {
-                                    return res.status(204).send({
-                                        message: "Keine Daten gefunden.",
-                                    })
-                                } else {
-                                    return res.status(200).send({
-                                        message: "Erfolgreich",
-                                        data: result,
-                                        user: resultT
-                                    });
-                                }
+        if (req.body.kundenrabatt === "") {
+            req.body.kundenrabatt = null
+        }
+        db.query('UPDATE users SET firstName = ?, lastName = ?, firma = ?, kundenrabatt = ?, isAdmin = ? WHERE username = ? AND loeschkennzeichen = 0;',
+            [req.body.firstName, req.body.lastName, req.body.firma,
+            req.body.kundenrabatt, req.body.isAdmin, req.params.id],
+            (err, result) => {
+                if (err) {
+                    return res.status(400).send({
+                        message: err.sqlMessage,
+                    });
+                } else if (result.length === 0) {
+                    return res.status(204).send({
+                        message: "Keine Daten gefunden.",
+                    })
+                } else {
+                    db.query('SELECT uuid, username, firstName, lastName, registered, firma, lastLogin, kundenrabatt, isAdmin FROM users WHERE username = ? AND loeschkennzeichen = 0 LIMIT 1;',
+                        [req.params.id],
+                        (errT, resultT) => {
+                            if (errT) {
+                                return res.status(400).send({
+                                    message: errT.sqlMessage,
+                                });
+                            } else if (resultT.length === 0) {
+                                return res.status(204).send({
+                                    message: "Keine Daten gefunden.",
+                                })
+                            } else {
+                                return res.status(200).send({
+                                    message: "Erfolgreich",
+                                    data: result,
+                                    user: resultT
+                                });
                             }
-                        )
-                    }
+                        }
+                    )
                 }
-            )
-        });
-    } else if (req.params.id === req.userData.username) {
-        bcrypt.hash(req.body.password, 10, (err, passHash) => {
-            if (err) {
-                return res.status(500).send({
-                    message: err.sqlMessage,
-                });
             }
-            db.query('UPDATE users SET firstName = ?, lastName = ?, firma = ?, password = ? WHERE username = ? AND loeschkennzeichen = 0;',
-                [req.body.firstName, req.body.lastName, req.body.firma,
-                passHash, req.params.id],
-                (err, result) => {
-                    if (err) {
-                        return res.status(400).send({
-                            message: err.sqlMessage,
-                        });
-                    } else if (result.length === 0) {
-                        return res.status(204).send({
-                            message: "Keine Daten gefunden.",
-                        })
-                    } else {
-                        db.query('SELECT uuid, username, firstName, lastName, registered, firma, lastLogin, kundenrabatt, isAdmin FROM users WHERE username = ? AND loeschkennzeichen = 0 LIMIT 1;',
-                            [req.params.id],
-                            (errT, resultT) => {
-                                if (errT) {
-                                    return res.status(400).send({
-                                        message: errT.sqlMessage,
-                                    });
-                                } else if (resultT.length === 0) {
-                                    return res.status(204).send({
-                                        message: "Keine Daten gefunden.",
-                                    })
-                                } else {
-                                    return res.status(200).send({
-                                        message: "Erfolgreich",
-                                        data: result,
-                                        user: resultT
-                                    });
-                                }
-                            }
-                        )
-                    }
-                }
-            )
-        });
+        )
     } else {
         return res.status(401).send({
             message: 'Unzureichende Berechtigungen!',
@@ -335,7 +287,7 @@ router.get('/devices/:filter', userMiddleware.isLoggedIn, userMiddleware.isAdmin
     // Admin want all devices
     } else if (    res.isAdmin 
                 && req.params.filter === "0" ) {
-        db.query('SELECT geraetID, geraetName, g.kategorieID, kategorieName, hersteller, nettoEK, nettoVK, mwstVK, bruttoVK FROM geraete AS g LEFT JOIN kategorien AS k ON g.kategorieID = k.kategorieID WHERE g.loeschkennzeichen = 0 ORDER BY geraetName ASC;',
+        db.query('SELECT geraetID, geraetName, g.kategorieID, kategorieName, hersteller, nettoEK, nettoVK, bruttoVK, mwstVK, bruttoVK FROM geraete AS g LEFT JOIN kategorien AS k ON g.kategorieID = k.kategorieID WHERE g.loeschkennzeichen = 0 ORDER BY geraetName ASC;',
             (err, result) => {
                 if (err) {
                     return res.status(400).send({
@@ -362,15 +314,45 @@ router.get('/devices/:filter', userMiddleware.isLoggedIn, userMiddleware.isAdmin
                     return res.status(400).send({
                         message: err.sqlMessage,
                     });
-                } else if (result.length === 0) {
-                    return res.status(204).send({
-                        message: "Keine Daten gefunden."
-                    })
                 } else {
-                    return res.status(200).send({
-                        message: "Erfolgreich",
-                        data: result
-                    });
+                    db.query('SELECT geraetID, geraetName, g.kategorieID, kategorieName, hersteller, nettoEK, nettoVK, bruttoVK, mwstVK, bruttoVK FROM geraete AS g LEFT JOIN kategorien AS k ON g.kategorieID = k.kategorieID WHERE g.loeschkennzeichen = 0 ORDER BY geraetName ASC;',
+                        [req.params.filter],
+                        (Terr, Tresult) => {
+                            if (Terr) {
+                                return res.status(400).send({
+                                    message: Terr.sqlMessage,
+                                });
+                            } else if (Tresult.length === 0) {
+                                return res.status(200).send({
+                                    message: "Erfolgreich",
+                                    data: result
+                                });
+                            } else {
+                                result.forEach(e => {
+                                    e.selected = true;
+                                });
+                                // Tresult.forEach(e => {
+                                //     e.selected = false;
+                                // });
+                                for(let i = 0; i < Tresult.length; i++) {
+                                    if (result.find(fe => fe.geraetID === Tresult[i].geraetID)) {
+                                        Tresult.splice(i, 1);
+                                        i--;
+                                    }
+                                }
+                                // Tresult.forEach(function(item, index, object) {
+                                //     if (result.find(fe => fe.geraetID == item.geraetID)) {
+                                //       object.splice(index, 1);
+                                //     }
+                                //   });
+                                result = result.concat(Tresult);
+                                return res.status(200).send({
+                                    message: "Erfolgreich",
+                                    data: result
+                                });
+                            }
+                        }
+                    )
                 }
             }
         )
@@ -395,10 +377,35 @@ router.get('/device/:id', userMiddleware.isLoggedIn, userMiddleware.isAdmin, (re
                         message: "Keine Daten gefunden.",
                     })
                 } else {
-                    return res.status(200).send({
-                        message: "Erfolgreich",
-                        data: result
-                    });
+                    result[0].properties = [];
+                    db.query('SELECT e.eigenschaftID, e.kategorieID, eigenschaft, wertID, w.geraetID, wert FROM eigenschaften AS e LEFT JOIN werte AS w ON w.eigenschaftID = e.eigenschaftID WHERE e.loeschkennzeichen = 0 AND e.kategorieID = ? AND (w.geraetID = ? OR w.geraetID IS NULL)',
+                        [result[0].kategorieID, req.params.id],
+                        (errT, resultT) => {
+                            if (errT) {
+                                return res.status(400).send({
+                                    message: errT.sqlMessage,
+                                });
+                            } else if (resultT.length === 0) {
+                                return res.status(200).send({
+                                    message: "Erfolgreich",
+                                    data: result
+                                });
+                            } else {
+                                result[0].properties = resultT;
+
+
+                                return res.status(200).send({
+                                    message: "Erfolgreich",
+                                    data: result
+                                });
+                            }
+                        }
+                    )
+
+                    // return res.status(200).send({
+                    //     message: "Erfolgreich",
+                    //     data: result
+                    // });
                 }
             }
         )
@@ -918,15 +925,15 @@ router.post('/value', userMiddleware.isLoggedIn, userMiddleware.isAdmin, (req, r
                                                 message: "Die EIgenschaft oder das Gerät ist der Kategorie nicht zugewiesen.",
                                             })
                                         } else {
-                                            db.query('INSERT INTO werte (eigenschaftID, geraetID, wert, einheit) VALUES (?, ?, ?, ?);',
-                                                [req.body.eigenschaftID, req.body.geraetID, req.body.wert, req.body.einheit],
+                                            db.query('INSERT INTO werte (eigenschaftID, geraetID, wert) VALUES (?, ?, ?);',
+                                                [req.body.eigenschaftID, req.body.geraetID, req.body.wert],
                                                 (err, result) => {
                                                     if (err) {
                                                         return res.status(400).send({
                                                             message: err.sqlMessage,
                                                         });
                                                     } else {
-                                                        db.query('SELECT wertID, w.eigenschaftID, eigenschaft, w.geraetID, geraetName, wert, einheit FROM werte AS w LEFT JOIN geraete AS g ON w.geraetID = g.geraetID LEFT JOIN eigenschaften AS e ON w.eigenschaftID = e.eigenschaftID WHERE wertID = @@IDENTITY LIMIT 1;',
+                                                        db.query('SELECT wertID, w.eigenschaftID, eigenschaft, w.geraetID, geraetName, wert FROM werte AS w LEFT JOIN geraete AS g ON w.geraetID = g.geraetID LEFT JOIN eigenschaften AS e ON w.eigenschaftID = e.eigenschaftID WHERE wertID = @@IDENTITY LIMIT 1;',
                                                             [req.params.id],
                                                             (errT, resultT) => {
                                                                 if (errT) {
@@ -956,15 +963,15 @@ router.post('/value', userMiddleware.isLoggedIn, userMiddleware.isAdmin, (req, r
                     )
                 } else {
                     // value exist already
-                    db.query('UPDATE werte SET wert = ?, einheit = ? WHERE wertID = ?;',
-                        [req.body.wert, req.body.einheit, resultV[0].wertID],
+                    db.query('UPDATE werte SET wert = ? WHERE wertID = ?;',
+                        [req.body.wert, resultV[0].wertID],
                         (err, result) => {
                             if (err) {
                                 return res.status(400).send({
                                     message: err.sqlMessage,
                                 });
                             } else {
-                                db.query('SELECT wertID, w.eigenschaftID, eigenschaft, w.geraetID, geraetName, wert, einheit FROM werte AS w LEFT JOIN geraete AS g ON w.geraetID = g.geraetID LEFT JOIN eigenschaften AS e ON w.eigenschaftID = e.eigenschaftID WHERE wertID = ? LIMIT 1;',
+                                db.query('SELECT wertID, w.eigenschaftID, eigenschaft, w.geraetID, geraetName, wert FROM werte AS w LEFT JOIN geraete AS g ON w.geraetID = g.geraetID LEFT JOIN eigenschaften AS e ON w.eigenschaftID = e.eigenschaftID WHERE wertID = ? LIMIT 1;',
                                     [resultV[0].wertID],
                                     (errT, resultT) => {
                                         if (errT) {
@@ -1004,15 +1011,15 @@ router.put('/value/:id', userMiddleware.isLoggedIn, userMiddleware.isAdmin, (req
         req.body.eigenschaftID = parseFloat(req.body.eigenschaftID);
         req.body.geraetID = parseFloat(req.body.geraetID);
 
-        db.query('UPDATE werte SET wert = ?, einheit = ? WHERE eigenschaftID = ? AND geraetID = ?;',
-            [req.body.wert, req.body.einheit, req.body.eigenschaftID, req.body.geraetID],
+        db.query('UPDATE werte SET wert = ?, WHERE eigenschaftID = ? AND geraetID = ?;',
+            [req.body.wert, req.body.eigenschaftID, req.body.geraetID],
             (err, result) => {
                 if (err) {
                     return res.status(400).send({
                         message: err.sqlMessage,
                     });
                 } else {
-                    db.query('SELECT wertID, w.eigenschaftID, eigenschaft, w.geraetID, geraetName, wert, einheit FROM werte AS w LEFT JOIN geraete AS g ON w.geraetID = g.geraetID LEFT JOIN eigenschaften AS e ON w.eigenschaftID = e.eigenschaftID WHERE w.eigenschaftID = ? AND w.geraetID = ? LIMIT 1;',
+                    db.query('SELECT wertID, w.eigenschaftID, eigenschaft, w.geraetID, geraetName, wert FROM werte AS w LEFT JOIN geraete AS g ON w.geraetID = g.geraetID LEFT JOIN eigenschaften AS e ON w.eigenschaftID = e.eigenschaftID WHERE w.eigenschaftID = ? AND w.geraetID = ? LIMIT 1;',
                         [req.body.eigenschaftID, req.body.geraetID],
                         (errT, resultT) => {
                             if (errT) {
@@ -1035,15 +1042,15 @@ router.put('/value/:id', userMiddleware.isLoggedIn, userMiddleware.isAdmin, (req
             }
         );
     } else {
-        db.query('UPDATE werte SET wert = ?, einheit = ? WHERE wertID = ?;',
-            [req.body.wert, req.body.einheit, req.params.id],
+        db.query('UPDATE werte SET wert = ? WHERE wertID = ?;',
+            [req.body.wert, req.params.id],
             (err, result) => {
                 if (err) {
                     return res.status(400).send({
                         message: err.sqlMessage,
                     });
                 } else {
-                    db.query('SELECT wertID, w.eigenschaftID, eigenschaft, w.geraetID, geraetName, wert, einheit FROM werte AS w LEFT JOIN geraete AS g ON w.geraetID = g.geraetID LEFT JOIN eigenschaften AS e ON w.eigenschaftID = e.eigenschaftID WHERE wertID = ? LIMIT 1;',
+                    db.query('SELECT wertID, w.eigenschaftID, eigenschaft, w.geraetID, geraetName, wert FROM werte AS w LEFT JOIN geraete AS g ON w.geraetID = g.geraetID LEFT JOIN eigenschaften AS e ON w.eigenschaftID = e.eigenschaftID WHERE wertID = ? LIMIT 1;',
                         [req.params.id],
                         (errT, resultT) => {
                             if (errT) {
@@ -1084,6 +1091,123 @@ router.delete('/value/:id', userMiddleware.isLoggedIn, userMiddleware.isAdmin, (
                 }
                 db.query('DELETE FROM werte WHERE wertID = ?;',
                     [req.params.id],
+                    (delError, delResult) => {
+                        if (delError) {
+                            return res.status(400).send({
+                                message: delError.sqlMessage,
+                            });
+                        }
+                        return res.status(200).send({
+                            message: "Erfolgreich gelöscht"
+                        });
+                    }
+                )
+            }
+        )
+    } else {
+        return res.status(401).send({
+            message: 'Unzureichende Berechtigungen!',
+        });
+    }
+});
+
+router.post('/usersgeraete', userMiddleware.isLoggedIn, userMiddleware.isAdmin, (req, res, next) => {
+    if (!res.isAdmin) {
+        return res.status(401).send({
+            message: 'Unzureichende Berechtigungen!',
+        });
+    } else {
+        db.query('SELECT usersGeraeteID FROM usersGeraete WHERE geraetID = ? AND uuid = ? LIMIT 1;',
+            [req.body.geraetID, req.body.uuid],
+            (err, result) => {
+                if (err) {
+                    return res.status(400).send({
+                        message: err.sqlMessage,
+                    });
+                } else if (result.length === 0) {
+                    db.query("INSERT INTO usersGeraete (geraetID, uuid) VALUES (?, ?)",
+                        [req.body.geraetID, req.body.uuid],
+                        (CreateErr, CreateResult) => {
+                            if (CreateErr) {
+                                return res.status(400).send({
+                                    message: CreateErr.sqlMessage,
+                                });
+                            } else {
+                                db.query('SELECT usersGeraeteID, geraetID, uuid FROM usersGeraete WHERE usersGeraeteID = @@IDENTITY LIMIT 1;',
+                                    (CreateErr2, CreateResult2) => {
+                                        if (CreateErr2) {
+                                            return res.status(400).send({
+                                                message: CreateErr2.sqlMessage,
+                                            });
+                                        } else if (CreateResult2.length === 0) {
+                                            return res.status(404).send({
+                                                message: "Keine Daten gefunden.",
+                                            })
+                                        } else {
+                                            return res.status(200).send({
+                                                message: "Erstellt",
+                                                data: CreateResult2
+                                            });
+                                        }
+                                    }
+                                )
+                            }
+                        }
+                    );
+                } else {
+                    db.query('UPDATE usersGeraete SET geraetID = ?, uuid = ? WHERE usersGeraeteID = ?;',
+                        [req.body.geraetID, req.body.uuid, result[0].usersGeraeteID],
+                        (UpdateError, UpdateResult) => {
+                            if (UpdateError) {
+                                return res.status(400).send({
+                                    message: UpdateError.sqlMessage,
+                                });
+                            } else {
+                                db.query('SELECT usersGeraeteID, geraetID, uuid FROM usersGeraete WHERE usersGeraeteID = ? LIMIT 1;',
+                                    [result[0].usersGeraeteID],
+                                    (errT, resultT) => {
+                                        if (errT) {
+                                            return res.status(400).send({
+                                                message: errT.sqlMessage,
+                                            });
+                                        } else if (resultT.length === 0) {
+                                            return res.status(204).send({
+                                                message: "Keine Daten gefunden.",
+                                            })
+                                        } else {
+                                            return res.status(200).send({
+                                                message: "Erfolgreich",
+                                                data: result,
+                                                userdevice: resultT
+                                            });
+                                        }
+                                    }
+                                )
+                            }
+                        }
+                    )
+                }
+            }
+        )
+    }
+});
+
+router.delete('/usersgeraete/:geraetID/:uuid', userMiddleware.isLoggedIn, userMiddleware.isAdmin, (req, res, next) => {
+    if (res.isAdmin) {
+        db.query('SELECT usersGeraeteID FROM usersGeraete WHERE geraetID = ? AND uuid = ? LIMIT 1;',
+            [req.params.geraetID, req.params.uuid],
+            (err, result) => {
+                if (err) {
+                    return res.status(400).send({
+                        message: err.sqlMessage,
+                    });
+                } else if (result.length <= 0) {
+                    return res.status(404).send({
+                        message: 'Kein Wert gefunden.',
+                    });
+                }
+                db.query('DELETE FROM usersGeraete WHERE usersGeraeteID = ?;',
+                    [result[0].usersGeraeteID],
                     (delError, delResult) => {
                         if (delError) {
                             return res.status(400).send({

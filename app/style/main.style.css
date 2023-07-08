@@ -7,7 +7,7 @@
 */
 * {
     text-align: center;
-    font-family: "Verdana"
+    font-family: "MavenPro"
 }
 body {
     margin: 0px;
@@ -31,7 +31,6 @@ footer {
 /* 
     Classes
 */
-
 /* Login & Registration */
 .logRegDialog {
     width: auto;
@@ -51,17 +50,25 @@ footer {
     outline: none;
     border-bottom: 1px solid;
 }
-
 /* Button Settings */
 .buttonMain {
     border: none;
-    font-size: larger; 
+    font-size: larger;
+    cursor: pointer; 
+}
+.newOrderBtn {
+    font-size: larger;
+    border: none;
+    border-radius: 1rem;
+    cursor: pointer;
+    padding: 7%;
+    margin-bottom: 4%;
+    display: flex;
+    justify-content: space-between;
 }
 /* 
     IDs
 */
-
-/* Header Config */
 #headerBar a{
     font-size: 14pt;
     text-transform: capitalize;

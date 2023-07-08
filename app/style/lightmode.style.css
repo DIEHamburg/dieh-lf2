@@ -23,14 +23,16 @@ footer {
 .shadow{
     box-shadow: 0 .7rem 1rem rgba(82, 20, 124, 0.315);
 }
-
 .logRegDiv {
     background-color: white;
 }
-
 .buttonMain {
     color: black;
     background-color: transparent;
+}
+.newOrderBtn {
+    color: black;
+    background-color: white;
 }
 /* 
     IDs
