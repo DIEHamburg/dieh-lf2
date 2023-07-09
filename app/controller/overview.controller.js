@@ -4,9 +4,11 @@ _onInit();
 function _onInit () {
     addContentD();
 }
+
 function openCreateCatDialog() {
     document.getElementById('createCatDialog').showModal();
 }
+
 function openCreateDevDialog() {
     document.getElementById('createDevDialog').showModal();
     let oSelect         = document.getElementById("categorySelect");
@@ -29,10 +31,12 @@ function openCreateDevDialog() {
         }
     })
 }
+
 function onCreateCatDialogClose() {
     onDialogClose('createCatDialog');
     document.getElementById("categoryName").value = "";
 }
+
 function onCreateDevDialogClose() {
     onDialogClose('createDevDialog');
     document.getElementById("deviceName").value = "";

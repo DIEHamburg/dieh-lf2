@@ -27,6 +27,7 @@ header {
 }
 footer {
     width: 100%;
+    clear: both;
 }
 /* 
     Classes
@@ -65,6 +66,9 @@ footer {
     margin-bottom: 4%;
     display: flex;
     justify-content: space-between;
+}
+.ordersTile {
+    width: calc(100% / 3);
 }
 /* 
     IDs
