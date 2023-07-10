@@ -34,6 +34,10 @@ footer {
     color: black;
     background-color: white;
 }
+.ordersTile {
+    background-color: #f9f8fc;
+    border-radius: 12px;
+}
 /* 
     IDs
 */

@@ -27,10 +27,27 @@ header {
 }
 footer {
     width: 100%;
+    clear: both;
 }
 /* 
     Classes
 */
+/* Areas */
+.sideBar {
+    width: 20%;
+    float: left;
+    margin: 0 5%;
+}
+.sideBar form {
+    width: 90%;
+    margin: 0 5%;
+}
+.sideBar button {
+    margin: 2% 0;
+}
+.sideBar select {
+    margin: 2% 0;
+}
 /* Login & Registration */
 .logRegDialog {
     width: auto;
@@ -53,18 +70,49 @@ footer {
 /* Button Settings */
 .buttonMain {
     border: none;
+    padding: 2%;
     font-size: larger;
-    cursor: pointer; 
+    cursor: pointer;
+    border-radius: 0.25rem; 
 }
 .newOrderBtn {
     font-size: larger;
     border: none;
     border-radius: 1rem;
     cursor: pointer;
-    padding: 7%;
+    padding-bottom: 7%;
+    padding-top: 7%;
     margin-bottom: 4%;
     display: flex;
     justify-content: space-between;
+    width: calc(100% / 4);
+    float: left;
+    height: max-content;
+}
+.allOrdersBtn {
+    border: none;
+    border-radius: 1rem;
+    cursor: pointer;
+    margin-bottom: 4%;
+    justify-content: space-between;
+    width: calc(100% / 4);
+    float: left;
+    height: max-content;
+}
+.ordersTile {
+    width: calc(100% / 3);
+}
+/* Select Settings*/
+.selectMain {
+    border: none;
+    font-size: larger;
+    cursor: pointer;
+    border-radius: 0.25rem; 
+    padding: 2%;
+}
+.selectMain:focus {
+    outline: none;
+    font-size: larger;
 }
 /* 
     IDs
@@ -78,4 +126,9 @@ footer {
 #logo img{
     height: 200%;
     width: auto;
+}
+#contentOverview {
+    width: 70%; 
+    float: left;
+    text-align: center;
 }

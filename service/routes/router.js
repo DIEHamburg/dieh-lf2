@@ -552,10 +552,30 @@ router.post('/category', userMiddleware.isLoggedIn, userMiddleware.isAdmin, (req
 
 router.get('/categories/:filter', userMiddleware.isLoggedIn, userMiddleware.isAdmin, (req, res, next) => {
     // only Admin can see all categories
-    if (!res.isAdmin) {
+    if (!res.isAdmin && req.params.filter === "personal") {
         return res.status(401).send({
             message: 'Unzureichende Berechtigungen!',
         });
+    } else if (req.params.filter === "personal") {
+        db.query('SELECT DISTINCT k.kategorieID, kategorieName FROM usersGeraete AS ug LEFT JOIN geraete AS g on ug.geraetID = g.geraetID LEFT JOIN kategorien AS k ON g.kategorieID = k.kategorieID WHERE k.loeschkennzeichen = 0 ORDER BY k.kategorieID ASC;',
+            [req.userData.uuid],
+            (err, result) => {
+                if (err) {
+                    return res.status(400).send({
+                        message: err.sqlMessage,
+                    });
+                } else if (result.length === 0) {
+                    return res.status(204).send({
+                        message: "Keine Daten gefunden.",
+                    })
+                } else {
+                    return res.status(200).send({
+                        message: "Erfolgreich",
+                        data: result
+                    });
+                }
+            }
+        )
     } else {
         db.query('SELECT kategorieID, kategorieName FROM kategorien WHERE loeschkennzeichen = 0 ORDER BY kategorieName ASC;',
             (err, result) => {
@@ -1225,6 +1245,198 @@ router.delete('/usersgeraete/:geraetID/:uuid', userMiddleware.isLoggedIn, userMi
         return res.status(401).send({
             message: 'Unzureichende Berechtigungen!',
         });
+    }
+});
+
+router.post('/order', userMiddleware.isLoggedIn, userMiddleware.isAdmin, (req, res, next) => {
+    if (!res.isAdmin && req.body.uuid !== req.userData.uuid && req.body.uuid !== 0) {
+        return res.status(401).send({
+            message: 'Unzureichende Berechtigungen!',
+        });
+    } else {
+        if (req.body.uuid === 0) {
+            req.body.uuid = req.userData.uuid;
+        }
+        db.query('INSERT INTO bestellungen (uuid) VALUES (?);',
+            [req.body.uuid],
+            (err, result) => {
+                if (err) {
+                    return res.status(400).send({
+                        message: err.sqlMessage,
+                    });
+                } else {
+                    db.query('SELECT bestellungID, uuid, status, bNettoEK, bNettoVK, bMwstVK, bBruttoVK, bLieferungVK FROM bestellungen WHERE bestellungID = @@IDENTITY LIMIT 1;',
+                            [req.params.id],
+                            (errT, resultT) => {
+                                if (errT) {
+                                    return res.status(400).send({
+                                        message: errT.sqlMessage,
+                                    });
+                                } else if (resultT.length === 0) {
+                                    return res.status(404).send({
+                                        message: "Keine Daten gefunden.",
+                                    })
+                                } else {
+                                    return res.status(200).send({
+                                        message: "Erstellt",
+                                        data: resultT
+                                    });
+                                }
+                            }
+                        )
+                }
+            }
+        );
+    }
+});
+
+router.get('/order/:id', userMiddleware.isLoggedIn, userMiddleware.isAdmin, (req, res, next) => {
+    // Validation missing
+    // if (!res.isAdmin) {
+    //     return res.status(401).send({
+    //         message: 'Unzureichende Berechtigungen!',
+    //     });
+    // } else {
+        db.query('SELECT DISTINCT b.bestellungID, uuid, status, bNettoEK, bNettoVK, bMwstVK, bBruttoVK, bLieferungVK, k.kategorieID, kategorieName FROM bestellungen AS b LEFT JOIN posten AS p ON b.bestellungID = p.bestellungID LEFT JOIN geraete AS g on p.geraetID = g.geraetID LEFT JOIN kategorien AS k ON g.kategorieID = k.kategorieID WHERE b.bestellungID = ?;',
+            [req.params.id],
+            (Oerr, Oresult) => {
+                if (Oerr) {
+                    return res.status(400).send({
+                        message: Oerr.sqlMessage,
+                    });
+                } else if (Oresult.length === 0) {
+                    return res.status(204).send({
+                        message: "Keine Daten gefunden.",
+                    })
+                } else {
+                    Oresult[0].geraete = [];
+                    db.query('SELECT postenID, menge, g.geraetID, geraetName, g.kategorieID, kategorieName, hersteller, nettoEK, nettoVK, mwstVK, bruttoVK FROM bestellungen AS b LEFT JOIN posten AS p ON b.bestellungID = p.bestellungID LEFT JOIN geraete AS g ON g.geraetID = p.geraetID LEFT JOIN kategorien AS k ON g.kategorieID = k.kategorieID WHERE uuid = ? AND g.loeschkennzeichen = 0 ORDER BY kategorieName;',
+                        [Oresult[0].uuid],
+                        (err, result) => {
+                            if (err) {
+                                return res.status(400).send({
+                                    message: err.sqlMessage,
+                                });
+                            } else {
+                                Oresult[0].geraete = result;
+                                for (let Oi = 0; Oi < Oresult[0].geraete.length; Oi++) {
+                                    Oresult[0].geraete[Oi].properties = [];
+                                    db.query('SELECT e.eigenschaftID, e.kategorieID, eigenschaft, wertID, w.geraetID, wert FROM eigenschaften AS e LEFT JOIN werte AS w ON w.eigenschaftID = e.eigenschaftID WHERE e.loeschkennzeichen = 0 AND e.kategorieID = ? AND (w.geraetID = ?) ORDER BY eigenschaft;',
+                                        [Oresult[0].geraete[Oi].kategorieID, Oresult[0].geraete[Oi].geraetID],
+                                        (errT, resultT) => {
+                                            if (errT) {
+                                                return res.status(400).send({
+                                                    message: errT.sqlMessage,
+                                                });
+                                            } else {
+                                                Oresult[0].geraete[Oi].properties = resultT;
+                                                db.query('SELECT g.geraetID, geraetName, g.kategorieID, kategorieName, hersteller, nettoEK, nettoVK, mwstVK, bruttoVK FROM usersGeraete AS ug LEFT JOIN geraete AS g ON g.geraetID = ug.geraetID LEFT JOIN kategorien AS k ON g.kategorieID = k.kategorieID WHERE uuid = ? AND g.loeschkennzeichen = 0 ORDER BY kategorieName;',
+                                                    [Oresult[0].uuid],
+                                                    (errU, resultU) => {
+                                                        if (errU) {
+                                                            return res.status(400).send({
+                                                                message: errU.sqlMessage,
+                                                            });
+                                                        } else {
+                                                            let allDevices = resultU;
+                                                            for (let i = 0; i < allDevices.length; i++) {
+                                                                allDevices[i].properties = [];
+                                                                db.query('SELECT e.eigenschaftID, e.kategorieID, eigenschaft, wertID, w.geraetID, wert FROM eigenschaften AS e LEFT JOIN werte AS w ON w.eigenschaftID = e.eigenschaftID WHERE e.loeschkennzeichen = 0 AND e.kategorieID = ? AND (w.geraetID = ?) ORDER BY eigenschaft;',
+                                                                    [allDevices[i].kategorieID, allDevices[i].geraetID],
+                                                                    (errTU, resultTU) => {
+                                                                        if (errTU) {
+                                                                            return res.status(400).send({
+                                                                                message: errTU.sqlMessage,
+                                                                            });
+                                                                        } else {
+                                                                            allDevices[i].properties = resultTU;
+                                                                            if (    i + 1  === allDevices.length
+                                                                                &&  Oi + 1 === Oresult[0].geraete.length) {
+                                                                                Oresult[0].geraete.forEach(e => {
+                                                                                    e.selected = true;
+                                                                                });
+                                                                                for(let Ei = 0; Ei < allDevices.length; Ei++) {
+                                                                                    if (Oresult[0].geraete.find(fe => fe.geraetID === allDevices[Ei].geraetID)) {
+                                                                                        allDevices.splice(Ei, 1);
+                                                                                        Ei--;
+                                                                                    } else {
+                                                                                        allDevices[Ei].selected = false;
+                                                                                    }
+                                                                                }
+                                                                                Oresult[0].geraete = Oresult[0].geraete.concat(allDevices);
+                                                                                Oresult[0].geraete = Oresult[0].geraete.sort((a, b) => {
+                                                                                    if (a.kategorieID < b.kategorieID) {
+                                                                                        return - 1;
+                                                                                    }
+                                                                                })
+                                                                                return res.status(200).send({
+                                                                                    message: "Erfolgreich",
+                                                                                    data: Oresult
+                                                                                });
+                                                                            }
+                                                                        }
+                                                                    }
+                                                                )
+                                                            }   
+                                                        }
+                                                    }
+                                                );
+                                            }
+                                        }
+                                    )
+                                }
+                            }
+                        }
+                    );
+                }
+            }
+        )
+    // }
+});
+
+router.get('/orders/:filter', userMiddleware.isLoggedIn, userMiddleware.isAdmin, (req, res, next) => {
+    // no Admin and not the own id
+    if (   res.isAdmin 
+        && req.params.filter === "all" ) {
+        db.query('SELECT bestellungID, uuid, status, bNettoEK, bNettoVK, bMwstVK, bBruttoVK, bLieferungVK FROM bestellungen ORDER BY betsellungID ASC;',
+            (err, result) => {
+                if (err) {
+                    return res.status(400).send({
+                        message: err.sqlMessage,
+                    });
+                } else if (result.length === 0) {
+                    return res.status(204).send({
+                        message: "Keine Daten gefunden.",
+                    })
+                } else {
+                    return res.status(200).send({
+                        message: "Erfolgreich",
+                        data: result
+                    });
+                }
+            }
+        )
+    // User or Admin can get orders for the :filter uuid
+    } else if (req.params.filter === "personal") {
+        db.query('SELECT bestellungID, uuid, status, bNettoVK, bMwstVK, bBruttoVK, bLieferungVK FROM bestellungen WHERE uuid = ? AND status != 1 ORDER BY bestellungID ASC;',
+            [req.userData.uuid],
+            (err, result) => {
+                if (err) {
+                    return res.status(400).send({
+                        message: err.sqlMessage,
+                    });
+                } else if (result.length === 0) {
+                    return res.status(204).send({
+                        message: "Keine Daten gefunden.",
+                    })
+                } else {
+                    return res.status(200).send({
+                        message: "Erfolgreich",
+                        data: result
+                    });
+                }
+            }
+        )
     }
 });
 

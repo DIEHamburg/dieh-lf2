@@ -7,23 +7,22 @@
     <body>
         <header></header>
         <main>
-            <div style="width: 20%; display: flex; justify-content: space-between;"> 
-                <button onclick=openCreateCatDialog() class="buttonMain">Kategorie hinzufügen</button>
-                <button onclick=openCreateDevDialog() class="buttonMain">Geräte hinzufügen</button>
-                <select id="optionSelect" onchange=onSelectOption()>
+            <div class="sideBar"> 
+                <button onclick=openCreateCatDialog() class="buttonMain">Kategorie hinzufügen</button><br>
+                <button onclick=openCreateDevDialog() class="buttonMain">Geräte hinzufügen</button><br>
+                <select class="selectMain" id="optionSelect" onchange=onSelectOption()>
                     <option>Geräte</option>
                     <option>Kategorien</option>
                     <option>Kunden</option>
                     <option>Bestellungen</option>
                 </select>
             </div>
-            <div id="contentOverview" style="width: 80%; text-align: center;">
-            	<input type="text" placeholder="Suche...">
-                <table id="contentOverviewTable" style="width: 100%;"></table>
+            <div id="contentOverview" >
+                <table id="contentOverviewTable" style="width: 80%;"></table>
             </div>
             <dialog id="createCatDialog" class="shadow logRegDialog">
                 <button id="createDialogClose" onclick=onCreateCatDialogClose() class="fa-solid fa-xmark buttonMain"></button>
-                <div id="createCatDialog">
+                <div id="createCatDialogDiv">
                     <label>Kategorie Bezeichnung</label><br>
                     <input id="categoryName" class="inputLogReg"><br>
                     <button class="buttonMain" onclick=onCreateCategory()>Erstellen</button><br>
@@ -31,7 +30,7 @@
             </dialog>
             <dialog id="createDevDialog" class="shadow logRegDialog">
                 <button id="createDialogClose" onclick=onCreateDevDialogClose() class="fa-solid fa-xmark buttonMain"></button>
-                <div id="createDevDialog">
+                <div id="createDevDialogDiv">
                     <label>Kategorie Bezeichnung</label><br>
                     <select id="categorySelect" class="inputLogReg">
                     </select><br>
