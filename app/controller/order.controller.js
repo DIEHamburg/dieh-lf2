@@ -21,9 +21,10 @@ function initOrderPage () {
             window.diehAllCategories.forEach(e => {
                 oObject = document.createElement("button");
                 oObject.setAttribute("class", convertCategoryToIcon(e.kategorieName));
-                oObject.style.margin = "15% 0 15% 15%";
-                oObject.style.padding = "15% 0";
-                oObject.style.width = "60%";
+                oObject.style.margin = "3%";
+                oObject.style.marginLeft = "0";
+                oObject.style.padding = "10% 0";
+                oObject.style.width = "30%";
                 oObject.style.fontSize = "25px";
                 oObject.onclick = function(){onSelectCategory(e.kategorieID)};
                 oSidebar.appendChild(oObject);
@@ -122,6 +123,14 @@ function onSelectCategory (catID) {
             oCell.className = "ordersTile";
             oCell.style.float = "left";
             oContainer.appendChild(oCell);
+            oCellObj = document.createElement("h3");
+            oCellObj.innerHTML = e.geraetName + " (" + e.hersteller + ")";
+            oCellObj.style.marginBottom = "8px";
+            oCell.appendChild(oCellObj);
+            oCellObj = document.createElement("p");
+            oCellObj.style.marginTop = "0px";
+            oCellObj.innerHTML = e.nettoEK + " € (netto)";
+            oCell.appendChild(oCellObj);
             oCellObj = document.createElement("input");
             if (e.menge) {
                 oCellObj.value = e.menge;
@@ -131,14 +140,7 @@ function onSelectCategory (catID) {
                 oCellObj.onchange = function(){onChangeNewPos(e.geraetID);};
             }
             oCellObj.id = "posTileCount_" + e.geraetID;
-            oCell.appendChild(oCellObj);
-            oCellObj = document.createElement("h3");
-            oCellObj.innerHTML = e.geraetName + " (" + e.hersteller + ")";
-            oCellObj.style.marginBottom = "8px";
-            oCell.appendChild(oCellObj);
-            oCellObj = document.createElement("p");
-            oCellObj.style.marginTop = "0px";
-            oCellObj.innerHTML = e.nettoEK + " € (netto)";
+            oCellObj.setAttribute("class", "inputLogReg");
             oCell.appendChild(oCellObj);
             oInnerContainer = document.createElement("div");
             oInnerContainer.style.width = "100%";

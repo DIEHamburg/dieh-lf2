@@ -116,7 +116,8 @@ footer {
     padding: 1% 0;
 }
 .ordersTile {
-    width: calc(100% / 3);
+    width: 30%;
+    margin: 4% calc(10%/3);
 }
 /* Select Settings*/
 .selectMain {
