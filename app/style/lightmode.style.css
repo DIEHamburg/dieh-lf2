@@ -27,6 +27,9 @@ footer {
 .logRegDiv {
     background-color: white;
 }
+.inputLogReg {
+    background-color: transparent;
+}
 .buttonMain {
     color: black;
     background-color: transparent;
@@ -50,6 +53,16 @@ footer {
 .ordersTile {
     background-color: #f9f8fc;
     border-radius: 12px;
+}
+.buttonnShoppingCart {
+    color: black;
+    background-color: white;
+    box-shadow: 0 0.2rem 0.8rem rgba(80, 19, 121, 0.315);;
+}
+.buttonnShoppingCart:hover {
+    color: black;
+    background-color: #b4a7d6ff;
+    box-shadow: 0 0.2rem 0.8rem rgba(80, 19, 121, 0.315);;
 }
 /* 
     IDs
