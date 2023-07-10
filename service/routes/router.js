@@ -378,8 +378,8 @@ router.get('/device/:id', userMiddleware.isLoggedIn, userMiddleware.isAdmin, (re
                     })
                 } else {
                     result[0].properties = [];
-                    db.query('SELECT e.eigenschaftID, e.kategorieID, eigenschaft, wertID, w.geraetID, wert FROM eigenschaften AS e LEFT JOIN werte AS w ON w.eigenschaftID = e.eigenschaftID WHERE e.loeschkennzeichen = 0 AND e.kategorieID = ? AND (w.geraetID = ? OR w.geraetID IS NULL)',
-                        [result[0].kategorieID, req.params.id],
+                    db.query('SELECT e.eigenschaftID, e.kategorieID, eigenschaft, wertID, w.geraetID, wert FROM eigenschaften AS e LEFT JOIN werte AS w ON w.eigenschaftID = e.eigenschaftID AND w.geraetID = ? WHERE e.loeschkennzeichen = 0 AND e.kategorieID = ?;',
+                        [req.params.id, result[0].kategorieID],
                         (errT, resultT) => {
                             if (errT) {
                                 return res.status(400).send({
@@ -1310,8 +1310,8 @@ router.get('/order/:id', userMiddleware.isLoggedIn, userMiddleware.isAdmin, (req
                     })
                 } else {
                     Oresult[0].geraete = [];
-                    db.query('SELECT postenID, menge, g.geraetID, geraetName, g.kategorieID, kategorieName, hersteller, nettoEK, nettoVK, mwstVK, bruttoVK FROM bestellungen AS b LEFT JOIN posten AS p ON b.bestellungID = p.bestellungID LEFT JOIN geraete AS g ON g.geraetID = p.geraetID LEFT JOIN kategorien AS k ON g.kategorieID = k.kategorieID WHERE uuid = ? AND g.loeschkennzeichen = 0 ORDER BY kategorieName;',
-                        [Oresult[0].uuid],
+                    db.query('SELECT postenID, menge, g.geraetID, geraetName, g.kategorieID, kategorieName, hersteller, nettoEK, nettoVK, mwstVK, bruttoVK FROM bestellungen AS b LEFT JOIN posten AS p ON b.bestellungID = p.bestellungID LEFT JOIN geraete AS g ON g.geraetID = p.geraetID LEFT JOIN kategorien AS k ON g.kategorieID = k.kategorieID WHERE b.bestellungID = ? AND g.loeschkennzeichen = 0 ORDER BY kategorieName;',
+                        [Oresult[0].bestellungID],
                         (err, result) => {
                             if (err) {
                                 return res.status(400).send({
@@ -1319,6 +1319,12 @@ router.get('/order/:id', userMiddleware.isLoggedIn, userMiddleware.isAdmin, (req
                                 });
                             } else {
                                 Oresult[0].geraete = result;
+                                if (Oresult[0].geraete.length == 0) {
+                                    return res.status(200).send({
+                                        message: "Erfolgreich",
+                                        data: Oresult
+                                    });
+                                }
                                 for (let Oi = 0; Oi < Oresult[0].geraete.length; Oi++) {
                                     Oresult[0].geraete[Oi].properties = [];
                                     db.query('SELECT e.eigenschaftID, e.kategorieID, eigenschaft, wertID, w.geraetID, wert FROM eigenschaften AS e LEFT JOIN werte AS w ON w.eigenschaftID = e.eigenschaftID WHERE e.loeschkennzeichen = 0 AND e.kategorieID = ? AND (w.geraetID = ?) ORDER BY eigenschaft;',
