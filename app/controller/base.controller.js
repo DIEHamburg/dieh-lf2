@@ -114,31 +114,63 @@ function onDialogClose(id) {
 function convertOrderStatusToText(status) {
     switch (status) {
         case 0:
-            return "Entwurf";
+            return "Entwurf ";
             break;
         case 1:
-            return "Gelöscht";
+            return "Gelöscht ";
             break;
         case 2:
-            return "Offen";
+            return "Offen ";
             break;
         case 3:
-            return "In Bearbeitung";
+            return "In Bearbeitung ";
             break;
         case 4:
-            return "Versand";
+            return "Versand ";
             break;
         case 5:
-            return "Geliefert";
+            return "Geliefert ";
             break;
         case 6:
-            return "Retoure";
+            return "Retoure ";
             break;
         case 7:
-            return "Storniert";
+            return "Storniert ";
             break;
         default:
-            return "Unbekannt";
+            return "Unbekannt ";
+            break;
+    }
+}
+
+function convertOrderStatusToIcon(status) {
+    switch (status) {
+        case 0:
+            return "fa-solid fa-file-lines";
+            break;
+        case 1:
+            return "fa-regular fa-trash-can";
+            break;
+        case 2:
+            return "fa-solid fa-file-circle-check";
+            break;
+        case 3:
+            return "fa-solid fa-box-open";
+            break;
+        case 4:
+            return "fa-solid fa-truck";
+            break;
+        case 5:
+            return "fa-solid fa-house-circle-check";
+            break;
+        case 6:
+            return "fa-solid fa-truck fa-flip-horizontal";
+            break;
+        case 7:
+            return "fa-solid fa-ban";
+            break;
+        default:
+            return "fa-solid fa-question";
             break;
     }
 }
