@@ -133,6 +133,7 @@ function onSelectCategory (catID) {
             oCellObj.innerHTML = e.nettoEK + " € (netto)";
             oCell.appendChild(oCellObj);
             oCellObj = document.createElement("input");
+            oCellObj.type = "number";
             if (e.menge) {
                 oCellObj.value = e.menge;
                 oCellObj.onchange = function(){onChangeExistPos(e.geraetID);};
