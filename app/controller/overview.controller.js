@@ -204,6 +204,7 @@ function addContentO () {
                 cSelect = document.createElement("select");
                 cSelect.id = "orderStatusSelect_" + oData[i].bestellungID;
                 cSelect.onchange = function(){onChangeOrderStatus(oData[i].bestellungID);};
+                cSelect.setAttribute("class", "selectMain")
                 cCell.appendChild(cSelect);
                 for (let iStatusSelect = 0; iStatusSelect <= 7; iStatusSelect++) {
                     cOption             = document.createElement("option");
