@@ -90,15 +90,6 @@ function _initOverviewSidebar () {
             dObj.id = "positionName_exist_" + de.geraetID;
             dObj.style.float = "left";
             dRow.appendChild(dObj);
-            dObj = document.createElement("i");
-            dObj.style.display = "block"
-            dObj.style.marginBlockStart = "1em"
-            dObj.style.marginLeft = "1em"
-            dObj.style.marginBlockEnd = "1em"
-            dObj.onclick = function(){onRemoveExistPosition(de.geraetID)}
-            dObj.className = "fa-solid fa-xmark";
-            dObj.style.float = "right";
-            dRow.appendChild(dObj);
             dObj = document.createElement("p");
             dObj.innerHTML = "€";
             dObj.style.float = "right";
