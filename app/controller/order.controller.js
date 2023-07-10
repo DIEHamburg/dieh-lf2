@@ -178,30 +178,7 @@ function onRemoveNewPosition (dID) {
 }
 
 function onClickSave () {
-    let orderID = window.diehEditCurrOrder[0].bestellungID,
-        wVar = window.diehOrderChangesCache,
-        data,
-        path = "/posten",
-        oPosCount;
-
-    if (wVar) {
-        wVar.forEach(e => {
-            oPosCount = document.getElementById("posTileCount_" + e.dID);
-            data = {
-                geraetID: e.dID, 
-                bestellungID: orderID,
-                menge: parseInt(oPosCount.value)
-            };
-            postRequest(data, path).then( function(output){
-                if (output.status >= 300) {
-                    alert(output.message);
-                } else {
-                    refreshOrder(2);
-                }
-            });
-        });
-        wVar = [];
-    }
+    refreshOrder(2);
 }
 
 function onChangeExistPos (dID) {
@@ -248,6 +225,9 @@ function refreshOrder (oStatus) {
             alert(output.message);
         } else {
             getActualOrder();
+            if (document.getElementById("orderOverviewAccept")) {
+                document.getElementById("orderOverviewAccept").close();
+            }
         }
     });
 }
