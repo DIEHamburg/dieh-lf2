@@ -174,3 +174,34 @@ function convertOrderStatusToIcon(status) {
             break;
     }
 }
+function convertCategoryToIcon(name) {
+    switch (name) {
+        case "Monitor":
+            return "fa-solid fa-desktop buttonMain shadow";
+            break;
+        case "Laptop":
+            return "fa-solid fa-laptop buttonMain shadow";
+            break;
+        case "Maus":
+            return "fa-solid fa-computer-mouse buttonMain shadow";
+            break;
+        case "Tastatur":
+            return "fa-regular fa-keyboard buttonMain shadow";
+            break;
+        case "Webcam":
+            return "fa-solid fa-camera buttonMain shadow";
+            break;
+        case "Headset":
+            return "fa-solid fa-headset buttonMain shadow";
+            break;
+        case "Dockingstation":
+            return "fa-solid fa-plug buttonMain shadow";
+            break;
+        case "PC":
+            return "fa-solid fa-computer buttonMain shadow";
+            break;
+        default:
+            return "fa-solid fa-circle-question buttonMain shadow";
+            break;
+    }
+}

@@ -159,3 +159,9 @@ footer {
     outline: none;
     font-size: larger;
 }
+#hrOrder {
+    border-top: dotted 3px #351c755e; 
+    border-left-color: transparent; 
+    border-bottom-color: transparent; 
+    border-right-color: transparent;
+}

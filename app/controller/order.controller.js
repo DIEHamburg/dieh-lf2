@@ -24,7 +24,11 @@ function initOrderPage () {
             
             window.diehAllCategories.forEach(e => {
                 oObject = document.createElement("button");
-                oObject.innerHTML = e.kategorieName;
+                oObject.setAttribute("class", convertCategoryToIcon(e.kategorieName));
+                oObject.style.margin = "15% 0 15% 15%";
+                oObject.style.padding = "15% 0";
+                oObject.style.width = "60%";
+                oObject.style.fontSize = "25px";
                 oObject.onclick = function(){onSelectCategory(e.kategorieID)};
                 oSidebar.appendChild(oObject);
                 oObject = document.createElement("br");
