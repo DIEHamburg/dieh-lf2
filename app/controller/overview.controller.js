@@ -772,3 +772,12 @@ function onSaveEditCategory () {
     }
     window.diehEditCategoriesEditProperties = [];
 }
+
+function onChangeEditDeviceSPriceN () {
+    let oNetto  = document.getElementById("editDeviceSPriceN").value,
+        oMwst   = document.getElementById("editDeviceSPriceMwst"),
+        oBrutto = document.getElementById("editDeviceSPriceB");
+
+    oMwst.value     = parseFloat((parseFloat(oNetto)/100*19).toFixed(2));
+    oBrutto.value   = parseFloat((parseFloat(oNetto)/100*119).toFixed(2));
+}
