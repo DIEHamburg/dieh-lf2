@@ -44,9 +44,15 @@ footer {
     color: black;
     background-color: transparent;
 }
+.buttonMain:hover {
+    color: #b4a7d6ff;
+}
 .buttonClose {
     color: black;
     background-color: transparent;
+}
+.buttonClose:hover {
+    color: #b4a7d6ff;
 }
 .buttonOverviewCreate{
     color: black;
