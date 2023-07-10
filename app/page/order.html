@@ -9,9 +9,12 @@
         <main>
             <div style="width: 20%; float: left; background-color: white; border-radius: 1rem; margin-left: 3%; margin-right: 2%;" class="shadow">
                 <h2>Bestellung Übersicht</h2>
-                <div>
-                    
+                <div id="orderOverview" style="width: 100%;"></div>
+                <div style="clear: both;">
+                    <button style="float:left" onclick=onClickSave()>Bestellen -></button>
+                    <button style="float:right" onclick=onClickAbort()>Abbrechen</button>
                 </div>
+                
             </div>
             <div style="width: 70%; float: left;">
                 <div style="width: 10%; float: left;">
@@ -24,9 +27,9 @@
                         <h3 id="orderCategoryTitle">**Kategorietitel</h3>
                         <div id="orderCategoryMain" style="width: 100%;"></div>
                     </div>
-                    <div style="width: 100%;">
-                        <button style="float: left;" class="buttonMain">Zurück</button>
-                        <button style="float: right;" class="buttonMain">Weiter</button>
+                    <div style="width: 100%; clear: both;">
+                        <button style="float: left;" class="buttonMain" onclick=onClickBack()>Zurück</button>
+                        <button style="float: right;" class="buttonMain" onclick=onClickNext()>Weiter</button>
                     </div>
                 </div>
             </div>
