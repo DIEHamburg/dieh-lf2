@@ -65,11 +65,18 @@ function addContentD () {
 
                 oTable.appendChild(cRow);
                 cCell.innerHTML = oData[i].geraetName;
+                cCell.style.backgroundColor = "rgba(238, 238, 238, 0.945)";
+                cCell.style.textAlign = "left";
+                cCell.style.paddingLeft = "3%";
                 cRow.appendChild(cCell);
                 cCell = document.createElement("td");
                 cCell.innerHTML = oData[i].bruttoVK + "€";
+                cCell.style.backgroundColor = "rgba(238, 238, 238, 0.945)";
+                cCell.style.textAlign = "right";
+                cCell.style.paddingRight = "3%";
                 cRow.appendChild(cCell);
                 cCell = document.createElement("td");
+                cCell.style.backgroundColor = "transparent";
                 cRow.appendChild(cCell);
                 cButton.setAttribute("class", "fa-solid fa-pen buttonMain");
                 cButton.onclick = function(){onOpenEditDevice(oData[i].geraetID)};

@@ -8,9 +8,9 @@
         <header></header>
         <main>
             <div class="sideBar"> 
-                <button onclick=openCreateCatDialog() class="buttonMain">Kategorie hinzufügen</button><br>
-                <button onclick=openCreateDevDialog() class="buttonMain">Geräte hinzufügen</button><br>
-                <select class="selectMain" id="optionSelect" onchange=onSelectOption()>
+                <button onclick=openCreateCatDialog() class="buttonOverviewCreate">Kategorie hinzufügen</button><br>
+                <button onclick=openCreateDevDialog() class="buttonOverviewCreate">Geräte hinzufügen</button><br>
+                <select id="optionSelect" onchange=onSelectOption()>
                     <option>Geräte</option>
                     <option>Kategorien</option>
                     <option>Kunden</option>
@@ -21,7 +21,7 @@
                 <table id="contentOverviewTable" style="width: 80%;"></table>
             </div>
             <dialog id="createCatDialog" class="shadow logRegDialog">
-                <button id="createDialogClose" onclick=onCreateCatDialogClose() class="fa-solid fa-xmark buttonMain"></button>
+                <button id="createDialogClose" onclick=onCreateCatDialogClose() class="fa-solid fa-xmark buttonClose"></button><br>
                 <div id="createCatDialogDiv">
                     <label>Kategorie Bezeichnung</label><br>
                     <input id="categoryName" class="inputLogReg"><br>
@@ -29,7 +29,7 @@
                 </div>
             </dialog>
             <dialog id="createDevDialog" class="shadow logRegDialog">
-                <button id="createDialogClose" onclick=onCreateDevDialogClose() class="fa-solid fa-xmark buttonMain"></button>
+                <button id="createDialogClose" onclick=onCreateDevDialogClose() class="fa-solid fa-xmark buttonClose"></button><br>
                 <div id="createDevDialogDiv">
                     <label>Kategorie Bezeichnung</label><br>
                     <select id="categorySelect" class="inputLogReg">
@@ -46,6 +46,7 @@
                 </div>
             </dialog>
             <dialog id="editDevicesDialog" class="shadow logRegDialog">
+                <button id="createDialogClose" onclick=onCancelEditDevices() class="fa-solid fa-xmark buttonClose"></button><br>
                 <h1 id="editDeviceTitle">Gerät bearbeiten</h1>
                 <h3>Geräteinfos</h3>
                 <label>Gerätebezeichnung</label>
@@ -75,6 +76,7 @@
                 <button onclick=onCancelEditDevices()>Abbrechen</button>
             </dialog>
             <dialog id="editUserDialog" class="shadow logRegDialog">
+                <button id="createDialogClose" onclick=onCancelEditUser() class="fa-solid fa-xmark buttonClose"></button><br>
                 <h1 id="editUserTitle">User bearbeiten</h1>
                 <label>Vor- & Nachname</label>
                 <br>
@@ -95,6 +97,7 @@
                 <button onclick=onCancelEditUser()>Abbrechen</button>
             </dialog>
             <dialog id="editCategoryDialog" class="shadow logRegDialog">
+                <button id="createDialogClose" onclick=onCancelEditCategory() class="fa-solid fa-xmark buttonClose"></button><br>
                 <h1>Kategorie bearbeiten</h1>
                 <label>Kategoriebezeichnung</label>
                 <br>
