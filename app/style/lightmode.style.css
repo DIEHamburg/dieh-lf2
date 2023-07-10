@@ -28,7 +28,11 @@ footer {
 }
 .buttonMain {
     color: black;
-    background-color: rgba(247, 247, 247, 0.774);
+    background-color: transparent;
+}
+.buttonClose {
+    color: black;
+    background-color: transparent;
 }
 .buttonOverviewCreate{
     color: black;
@@ -65,4 +69,7 @@ footer {
 #optionSelect option {
     color: black;
     background-color: rgba(238, 238, 238, 0.945);
+}
+#contentOverviewTable button:hover {
+    color: #b4a7d6ff;
 }

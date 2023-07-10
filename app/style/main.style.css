@@ -34,12 +34,8 @@ footer {
 */
 /* Areas */
 .sideBar {
-    width: 20%;
+    width: 15%;
     float: left;
-    margin: 0 5%;
-}
-.sideBar form {
-    width: 90%;
     margin: 0 5%;
 }
 .sideBar button {
@@ -75,13 +71,19 @@ footer {
     cursor: pointer;
     border-radius: 0.25rem; 
 }
+.buttonClose {
+    border: none;
+    font-size: larger;
+    cursor: pointer;
+    float: right;
+}
 .buttonOverviewCreate {
     border: none;
     padding: 2%;
     font-size: larger;
     cursor: pointer;
     border-radius: 0.25rem; 
-    width: 90%;
+    width: 100%;
 }
 .newOrderBtn {
     font-size: larger;
@@ -136,9 +138,13 @@ footer {
     width: auto;
 }
 #contentOverview {
-    width: 70%; 
+    width: 75%; 
     float: left;
     text-align: center;
+}
+#contentOverview td {
+    padding: 10px;
+    border-radius: 0.5rem;
 }
 #optionSelect {
     border: none;
@@ -146,7 +152,7 @@ footer {
     cursor: pointer;
     border-radius: 0.25rem; 
     padding: 2%;
-    width: 90%;
+    width: 100%;
 }
 #optionSelect:focus {
     outline: none;
