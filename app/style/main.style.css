@@ -165,3 +165,10 @@ footer {
     border-bottom-color: transparent; 
     border-right-color: transparent;
 }
+#buttonBestellen {
+    border: none;
+    border-radius: 0.25rem; 
+    font-weight: bold;
+    padding: 2%;
+    cursor: pointer;
+}
