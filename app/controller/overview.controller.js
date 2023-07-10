@@ -171,6 +171,52 @@ function addContentC () {
     });
 }
 
+function addContentO () {
+    let path = "/orders";
+
+    getRequest(path, "all").then( function(output){
+
+        if (output.status >= 300) {
+            console.log(output.message);
+        } else {
+            let oTable = document.getElementById("contentOverviewTable"),
+                oData = output.data;
+
+            oTable.innerHTML = "";
+
+            for (let i = 0; i < oData.length; i++) {
+                let cRow = document.createElement('tr'),
+                    cCell = document.createElement("td"),
+                    cSelect,
+                    cOption,
+                    cButton = document.createElement("button");
+
+                oTable.appendChild(cRow);
+                cCell.innerHTML = "#" + oData[i].bestellungID + " - " + oData[i].firma + " (" + oData[i].firstName + " " + oData[i].lastName + ")";
+                cCell.style.backgroundColor = "rgba(238, 238, 238, 0.945)";
+                cCell.style.textAlign = "left";
+                cRow.appendChild(cCell);
+                cCell = document.createElement("td");
+                cCell.style.backgroundColor = "rgba(238, 238, 238, 0.945)";
+                cCell.style.textAlign = "right";
+                cCell.style.paddingRight = "3%";
+                cRow.appendChild(cCell);
+                cSelect = document.createElement("select");
+                cSelect.id = "orderStatusSelect_" + oData[i].bestellungID;
+                cSelect.onchange = function(){onChangeOrderStatus(oData[i].bestellungID);};
+                cCell.appendChild(cSelect);
+                for (let iStatusSelect = 0; iStatusSelect <= 7; iStatusSelect++) {
+                    cOption             = document.createElement("option");
+                    cOption.value       = iStatusSelect;
+                    cOption.innerHTML   = convertOrderStatusToText(iStatusSelect);
+                    cSelect.appendChild(cOption);
+                }
+                cSelect.value = oData[i].status;
+            }
+        }
+    });
+}
+
 function onSelectOption () {
     let oSelect = document.getElementById("optionSelect");
     switch (oSelect.value) {
@@ -181,7 +227,7 @@ function onSelectOption () {
             addContentD();
             break;
         case "Bestellungen":
-            // Not yet included
+            addContentO();
             break;
         case "Kategorien":
             addContentC();
@@ -780,4 +826,23 @@ function onChangeEditDeviceSPriceN () {
 
     oMwst.value     = parseFloat((parseFloat(oNetto)/100*19).toFixed(2));
     oBrutto.value   = parseFloat((parseFloat(oNetto)/100*119).toFixed(2));
+}
+
+function onChangeOrderStatus (oID) {
+    let path = "/order/" + oID,
+        data,
+        cSelect = document.getElementById("orderStatusSelect_" + oID);
+
+    data = {
+        status: cSelect.value,
+        statusChange: true
+    };
+    updateRequest(data, path).then( function(output){
+        if (output.status >= 300) {
+            console.log(output.message);
+            alert(output.message);
+        } else {
+            addContentO();
+        }
+    });
 }

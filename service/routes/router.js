@@ -1452,7 +1452,7 @@ router.get('/orders/:filter', userMiddleware.isLoggedIn, userMiddleware.isAdmin,
     // no Admin and not the own id
     if (   res.isAdmin 
         && req.params.filter === "all" ) {
-        db.query('SELECT bestellungID, uuid, status, bNettoEK, bNettoVK, bMwstVK, bBruttoVK FROM bestellungen ORDER BY betsellungID ASC;',
+        db.query('SELECT bestellungID, b.uuid, firstName, lastName, firma, status, bNettoEK, bNettoVK, bMwstVK, bBruttoVK FROM bestellungen AS b LEFT JOIN users AS u ON b.uuid = u.uuid ORDER BY bestellungID ASC;',
             (err, result) => {
                 if (err) {
                     return res.status(400).send({
@@ -1500,6 +1500,41 @@ router.put('/order/:id', userMiddleware.isLoggedIn, userMiddleware.isAdmin, (req
     //         message: 'Unzureichende Berechtigungen!',
     //     });
     // } else {
+    if (req.statusChange) {
+        let bStatus = parseInt(req.body.status);
+
+        db.query('UPDATE bestellungen SET status = ? WHERE bestellungID = ?;',
+            [bStatus, req.params.id],
+            (err, result) => {
+                if (err) {
+                    return res.status(400).send({
+                        message: err.sqlMessage,
+                    });
+                } else {
+                    db.query('SELECT bestellungID, uuid, status, bNettoEK, bNettoVK, bMwstVK, bBruttoVK FROM bestellungen WHERE bestellungID = ? LIMIT 1;',
+                        [req.params.id],
+                        (errT, resultT) => {
+                            if (errT) {
+                                return res.status(400).send({
+                                    message: errT.sqlMessage,
+                                });
+                            } else if (resultT.length === 0) {
+                                return res.status(204).send({
+                                    message: "Keine Daten gefunden.",
+                                })
+                            } else {
+                                return res.status(200).send({
+                                    message: "Erfolgreich",
+                                    data: result,
+                                    category: resultT
+                                });
+                            }
+                        }
+                    )
+                }
+            }
+        );
+    } else {
         let bStatus         = parseInt(req.body.status),
             bNettoEK        = 0.00,
             bNettoVK        = 0.00,
@@ -1554,6 +1589,8 @@ router.put('/order/:id', userMiddleware.isLoggedIn, userMiddleware.isAdmin, (req
                 }
             }
         );
+    }
+
     // }
 });
 
