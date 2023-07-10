@@ -60,16 +60,16 @@
                 <input id="editDeviceProducer">
                 <h3>Preise</h3>
                 <label>Einkaufspreis (Netto)</label>
-                <input id="editDevicePPrice">
+                <input id="editDevicePPrice" type="number">
                 <br>
                 <label>Verkaufspreis (Netto)</label>
-                <input id="editDeviceSPriceN">
+                <input id="editDeviceSPriceN" type="number" onchange=onChangeEditDeviceSPriceN()>
                 <br>
                 <label>Verkaufspreis (Mehrwertsteuer 19%)</label>
-                <input id="editDeviceSPriceMwst">
+                <input id="editDeviceSPriceMwst" disabled="true">
                 <br>
                 <label>Verkaufspreis (Brutto)</label>
-                <input id="editDeviceSPriceB">
+                <input id="editDeviceSPriceB" disabled="true">
                 <h3>Eigenschaften</h3>
                 <table id="editDevicePropertiesTable" width="100%"></table><br>
                 <button onclick=onSaveEditDevices()>Speichern</button>
