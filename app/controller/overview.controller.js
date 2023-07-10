@@ -71,11 +71,11 @@ function addContentD () {
                 cRow.appendChild(cCell);
                 cCell = document.createElement("td");
                 cRow.appendChild(cCell);
-                cButton.innerHTML = "Bearbeiten"
+                cButton.setAttribute("class", "fa-solid fa-pen buttonMain");
                 cButton.onclick = function(){onOpenEditDevice(oData[i].geraetID)};
                 cCell.appendChild(cButton);
                 cButton = document.createElement("button");
-                cButton.innerHTML = "Löschen"
+                cButton.setAttribute("class", "fa-regular fa-trash-can buttonMain");
                 cButton.onclick = function(){onRemoveDevice(oData[i].geraetID)};
                 cCell.appendChild(cButton);
             }
@@ -107,11 +107,11 @@ function addContentU () {
                 cRow.appendChild(cCell);
                 cCell = document.createElement("td");
                 cRow.appendChild(cCell);
-                cButton.innerHTML = "Bearbeiten"
+                cButton.setAttribute("class", "fa-solid fa-pen buttonMain");
                 cButton.onclick = function(){onOpenEditUser(oData[i].username)};
                 cCell.appendChild(cButton);
                 cButton = document.createElement("button");
-                cButton.innerHTML = "Löschen"
+                cButton.setAttribute("class", "fa-regular fa-trash-can buttonMain");
                 cButton.onclick = function(){onRemoveUser(oData[i].username)};
                 cCell.appendChild(cButton);
             }
@@ -142,11 +142,11 @@ function addContentC () {
                 cRow.appendChild(cCell);
                 cCell = document.createElement("td");
                 cRow.appendChild(cCell);
-                cButton.innerHTML = "Bearbeiten"
+                cButton.setAttribute("class", "fa-solid fa-pen buttonMain");
                 cButton.onclick = function(){onOpenEditCategory(oData[i].kategorieID)};
                 cCell.appendChild(cButton);
                 cButton = document.createElement("button");
-                cButton.innerHTML = "Löschen"
+                cButton.setAttribute("class", "fa-regular fa-trash-can buttonMain");
                 cButton.onclick = function(){onRemoveCategory(oData[i].kategorieID)};
                 cCell.appendChild(cButton);
             }

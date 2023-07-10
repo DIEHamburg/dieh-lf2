@@ -36,6 +36,7 @@ function initOrderPage () {
                     window.diehEditCurrOrder.forEach(e => {
                         oObject = document.createElement("button");
                         oObject.innerHTML = e.kategorieName;
+                        oObject.setAttribute("class", "buttonMain")
                         oObject.onclick = function(){onSelectCategory(e.kategorieID)};
                         oSidebar.appendChild(oObject);
                         oObject = document.createElement("br");
