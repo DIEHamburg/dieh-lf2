@@ -131,6 +131,18 @@ footer {
     outline: none;
     font-size: larger;
 }
+.buttonnShoppingCart {
+    font-size: medium;
+    position: sticky;
+    float: right;
+    bottom: 10%;
+    border: none;
+    border-radius: 0.25rem; 
+    font-weight: bold;
+    padding: 1% 6%;
+    margin: .5%;
+    cursor: pointer;
+}
 /* 
     IDs
 */
