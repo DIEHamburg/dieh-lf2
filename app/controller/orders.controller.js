@@ -27,6 +27,7 @@ function initAllOrders () {
                 oObj = document.createElement("p");
                 // oObj.innerHTML = convertOrderStatusToText(e.status);
                 oObj.setAttribute("class", convertOrderStatusToIcon(e.status));
+                oObj.style.fontSize = "1.5rem";
                 oTile.appendChild(oObj);
                 oObj = document.createElement("p");
                 oObj.innerHTML = e.bNettoVK.toFixed(2) + " € (Netto)";

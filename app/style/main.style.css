@@ -90,10 +90,9 @@ footer {
     border: none;
     border-radius: 1rem;
     cursor: pointer;
-    padding: 6.45rem 0;
+    padding: 4rem 0;
     margin-bottom: 4%;
     margin: 0 2%;
-    display: flex;
     justify-content: space-between;
     width: calc(100% / 5);
     float: left;
@@ -109,6 +108,7 @@ footer {
     width: calc(100% / 5);
     float: left;
     height: max-content;
+    padding: 1% 0;
 }
 .ordersTile {
     width: calc(100% / 3);
