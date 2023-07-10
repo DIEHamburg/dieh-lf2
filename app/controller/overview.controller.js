@@ -204,7 +204,7 @@ function onCreateCategory () {
         } else {
             console.log(output.message);
             
-            alert(output.message);
+            // alert(output.message);
             onCreateCatDialogClose();
         }
     });
@@ -234,7 +234,7 @@ function onCreateDevice () {
         } else {
             console.log(output.message);
             
-            alert(output.message);
+            // alert(output.message);
             onCreateDevDialogClose();
         }
     });
@@ -249,7 +249,7 @@ function onRemoveDevice (dID) {
             console.log(output.message);
         } else {
             addContentD();
-            alert(output.message);
+            // alert(output.message);
         }
     });
 }
@@ -390,7 +390,7 @@ function onSaveEditDevices () {
         if (output.status >= 300) {
             alert(output.message);
         } else {
-            alert(output.message);
+            // alert(output.message);
             onCancelEditDevices();
             addContentD();
         }
@@ -408,7 +408,7 @@ function onSaveEditDevices () {
                 if (output.status >= 300) {
                     alert(output.message);
                 } else {
-                    alert(output.message);
+                    // alert(output.message);
                 }
             });
         });
@@ -424,7 +424,7 @@ function onSaveEditDevices () {
                 if (output.status >= 300) {
                     alert(output.message);
                 } else {
-                    alert(output.message);
+                    // alert(output.message);
                 }
             });
         });
@@ -442,9 +442,10 @@ function onRemoveUser (uID) {
 
     deleteRequest(path).then( function(output){
         if (output.status >= 300) {
+            alert(output.message);
             console.log(output.message);
         } else {
-            alert(output.message);
+            // alert(output.message);
             addContentU();
         }
     });
