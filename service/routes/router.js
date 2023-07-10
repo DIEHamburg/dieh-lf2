@@ -516,7 +516,6 @@ router.post('/category', userMiddleware.isLoggedIn, userMiddleware.isAdmin, (req
             message: 'Unzureichende Berechtigungen!',
         });
     } else {
-
         db.query('INSERT INTO kategorien (kategorieName) VALUES (?);',
             [req.body.kategorieName],
             (err, result) => {
@@ -526,24 +525,24 @@ router.post('/category', userMiddleware.isLoggedIn, userMiddleware.isAdmin, (req
                     });
                 } else {
                     db.query('SELECT * FROM kategorien WHERE kategorieID = @@IDENTITY LIMIT 1;',
-                            [req.params.id],
-                            (errT, resultT) => {
-                                if (errT) {
-                                    return res.status(400).send({
-                                        message: errT.sqlMessage,
-                                    });
-                                } else if (resultT.length === 0) {
-                                    return res.status(404).send({
-                                        message: "Keine Daten gefunden.",
-                                    })
-                                } else {
-                                    return res.status(200).send({
-                                        message: "Erstellt",
-                                        data: resultT
-                                    });
-                                }
+                        [req.params.id],
+                        (errT, resultT) => {
+                            if (errT) {
+                                return res.status(400).send({
+                                    message: errT.sqlMessage,
+                                });
+                            } else if (resultT.length === 0) {
+                                return res.status(404).send({
+                                    message: "Keine Daten gefunden.",
+                                })
+                            } else {
+                                return res.status(200).send({
+                                    message: "Erstellt",
+                                    data: resultT
+                                });
                             }
-                        )
+                        }
+                    )
                 }
             }
         );
@@ -1266,24 +1265,24 @@ router.post('/order', userMiddleware.isLoggedIn, userMiddleware.isAdmin, (req, r
                     });
                 } else {
                     db.query('SELECT bestellungID, uuid, status, bNettoEK, bNettoVK, bMwstVK, bBruttoVK FROM bestellungen WHERE bestellungID = @@IDENTITY LIMIT 1;',
-                            [req.params.id],
-                            (errT, resultT) => {
-                                if (errT) {
-                                    return res.status(400).send({
-                                        message: errT.sqlMessage,
-                                    });
-                                } else if (resultT.length === 0) {
-                                    return res.status(404).send({
-                                        message: "Keine Daten gefunden.",
-                                    })
-                                } else {
-                                    return res.status(200).send({
-                                        message: "Erstellt",
-                                        data: resultT
-                                    });
-                                }
+                        [req.params.id],
+                        (errT, resultT) => {
+                            if (errT) {
+                                return res.status(400).send({
+                                    message: errT.sqlMessage,
+                                });
+                            } else if (resultT.length === 0) {
+                                return res.status(404).send({
+                                    message: "Keine Daten gefunden.",
+                                })
+                            } else {
+                                return res.status(200).send({
+                                    message: "Erstellt",
+                                    data: resultT
+                                });
                             }
-                        )
+                        }
+                    )
                 }
             }
         );

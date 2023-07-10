@@ -184,9 +184,6 @@ function onRemoveExistPosition (dID) {
 function onRemoveNewPosition (dID) {
 }
 
-function onClickAbort () {
-}
-
 function onClickSave () {
     let orderID = window.diehEditCurrOrder[0].bestellungID,
         wVar = window.diehOrderChangesCache,
