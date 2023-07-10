@@ -442,7 +442,6 @@ function onRemoveUser (uID) {
 
     deleteRequest(path).then( function(output){
         if (output.status >= 300) {
-            alert(output.message);
             console.log(output.message);
         } else {
             // alert(output.message);
@@ -560,7 +559,7 @@ function onSaveEditUser () {
         if (output.status >= 300) {
             alert(output.message);
         } else {
-            alert(output.message);
+            // alert(output.message);
             onCancelEditUser();
             addContentU();
         }
@@ -573,7 +572,7 @@ function onSaveEditUser () {
                     if (output.status >= 300) {
                         alert(output.message);
                     } else {
-                        alert(output.message);
+                        // alert(output.message);
                     }
                 });
             }
@@ -592,7 +591,7 @@ function onSaveEditUser () {
                     if (output.status >= 300) {
                         alert(output.message);
                     } else {
-                        alert(output.message);
+                        // alert(output.message);
                     }
                 });
             }
@@ -609,7 +608,7 @@ function onRemoveCategory (cID) {
         if (output.status >= 300) {
             console.log(output.message);
         } else {
-            alert(output.message);
+            // alert(output.message);
             addContentC();
         }
     });
@@ -738,7 +737,7 @@ function onSaveEditCategory () {
                     if (output.status >= 300) {
                         alert(output.message);
                     } else {
-                        alert(output.message);
+                        // alert(output.message);
                     }
                 });
             }
@@ -757,7 +756,7 @@ function onSaveEditCategory () {
                     if (output.status >= 300) {
                         alert(output.message);
                     } else {
-                        alert(output.message);
+                        // alert(output.message);
                     }
                 });
             } else {
@@ -765,7 +764,7 @@ function onSaveEditCategory () {
                     if (output.status >= 300) {
                         alert(output.message);
                     } else {
-                        alert(output.message);
+                        // alert(output.message);
                     }
                 });
             }
