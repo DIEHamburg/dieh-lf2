@@ -110,3 +110,35 @@ async function deleteRequest(path) {
 function onDialogClose(id) {
     document.getElementById(id).close();
 }
+
+function convertOrderStatusToText(status) {
+    switch (status) {
+        case 0:
+            return "Entwurf";
+            break;
+        case 1:
+            return "Gelöscht";
+            break;
+        case 2:
+            return "Offen";
+            break;
+        case 3:
+            return "In Bearbeitung";
+            break;
+        case 4:
+            return "Versand";
+            break;
+        case 5:
+            return "Geliefert";
+            break;
+        case 6:
+            return "Retoure";
+            break;
+        case 7:
+            return "Storniert";
+            break;
+        default:
+            return "Unbekannt";
+            break;
+    }
+}

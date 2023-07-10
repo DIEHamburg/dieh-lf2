@@ -6,8 +6,11 @@ function _onInit () {
 }
 
 function initOrderPage () {
-    getRequest("/categories", 0).then( function(output){
-        let oContainer         = document.getElementById("orderCategorySidebar");
+    getRequest("/categories", "personal").then( function(output){
+        let oContainer  = document.getElementById("orderCategorySidebar"),
+            oSidebar    = document.getElementById("orderCategorySidebar"),
+            oTitle      = document.getElementById("orderCategoryTitle"),
+            oObject;
 
         oContainer.innerHTML   = "";
         window.diehAllCategories = [];
@@ -18,13 +21,21 @@ function initOrderPage () {
                     urlParams   = new URLSearchParams(queryString),
                     orderID     = urlParams.get('id');
 
+            window.diehAllCategories = output.data;
+            oTitle.innerHTML = window.diehAllCategories[0].kategorieName;
+            window.diehAllCategories.forEach(e => {
+                oObject = document.createElement("button");
+                oObject.innerHTML = e.kategorieName;
+                oObject.onclick = function(){onSelectCategory(e.kategorieID)};
+                oSidebar.appendChild(oObject);
+                oObject = document.createElement("br");
+                oSidebar.appendChild(oObject);
+            });
+
             getRequest("/order", orderID).then( function(output){
                 let oMainContainer  = document.getElementById("orderCategoryMain"),
-                    oData,
-                    oTitle          = document.getElementById("orderCategoryTitle"),
-                    oSidebar        = document.getElementById("orderCategorySidebar"),
-                    oObject;
-        
+                    oData;
+
                 oMainContainer.innerHTML   = "";
                 window.diehEditCurrOrder = [];
                 if (output.status >= 300) {
@@ -32,16 +43,7 @@ function initOrderPage () {
                 } else {
                     window.diehEditCurrOrder = output.data;
                     oData = window.diehEditCurrOrder;
-                    oTitle.innerHTML = oData[0].kategorieName;
-                    window.diehEditCurrOrder.forEach(e => {
-                        oObject = document.createElement("button");
-                        oObject.innerHTML = e.kategorieName;
-                        oObject.onclick = function(){onSelectCategory(e.kategorieID)};
-                        oSidebar.appendChild(oObject);
-                        oObject = document.createElement("br");
-                        oSidebar.appendChild(oObject);
-                    });
-                    onSelectCategory(window.diehEditCurrOrder[0].kategorieID);
+                    onSelectCategory(window.diehAllCategories[0].kategorieID);
                 }
             });
         }
@@ -62,7 +64,12 @@ function onSelectCategory (catID) {
             oCell = document.createElement("div");
             oCell.className = "ordersTile";
             oContainer.appendChild(oCell);
-            oCellObj = document.createElement("br");
+            oCellObj = document.createElement("input");
+            if (e.menge) {
+                oCellObj.value = e.menge;
+            } else {
+                oCellObj.value = 0;
+            }
             oCell.appendChild(oCellObj);
             oCellObj = document.createElement("h3");
             oCellObj.innerHTML = e.geraetName + " (" + e.hersteller + ")";
