@@ -1602,37 +1602,53 @@ router.post('/posten', userMiddleware.isLoggedIn, userMiddleware.isAdmin, (req, 
                         }
                     );
                 } else {
-                    db.query('UPDATE posten SET geraetID = ?, bestellungID = ?, menge = ? WHERE postenID = ?;',
-                        [req.body.geraetID, req.body.bestellungID, req.body.menge, result[0].postenID],
-                        (UpdateError, UpdateResult) => {
-                            if (UpdateError) {
-                                return res.status(400).send({
-                                    message: UpdateError.sqlMessage,
+                    if (req.body.menge <= 0) {
+                        db.query('DELETE FROM posten WHERE postenID = ?;',
+                            [result[0].postenID],
+                            (delError, delResult) => {
+                                if (delError) {
+                                    return res.status(400).send({
+                                        message: delError.sqlMessage,
+                                    });
+                                }
+                                return res.status(200).send({
+                                    message: "Erfolgreich gelöscht"
                                 });
-                            } else {
-                                db.query('SELECT postenID, geraetID, bestellungID, menge FROM posten WHERE postenID = ? LIMIT 1;',
-                                    [result[0].postenID],
-                                    (errT, resultT) => {
-                                        if (errT) {
-                                            return res.status(400).send({
-                                                message: errT.sqlMessage,
-                                            });
-                                        } else if (resultT.length === 0) {
-                                            return res.status(204).send({
-                                                message: "Keine Daten gefunden.",
-                                            })
-                                        } else {
-                                            return res.status(200).send({
-                                                message: "Erfolgreich",
-                                                data: result,
-                                                userdevice: resultT
-                                            });
-                                        }
-                                    }
-                                )
                             }
-                        }
-                    )
+                        )
+                    } else {
+                        db.query('UPDATE posten SET geraetID = ?, bestellungID = ?, menge = ? WHERE postenID = ?;',
+                            [req.body.geraetID, req.body.bestellungID, req.body.menge, result[0].postenID],
+                            (UpdateError, UpdateResult) => {
+                                if (UpdateError) {
+                                    return res.status(400).send({
+                                        message: UpdateError.sqlMessage,
+                                    });
+                                } else {
+                                    db.query('SELECT postenID, geraetID, bestellungID, menge FROM posten WHERE postenID = ? LIMIT 1;',
+                                        [result[0].postenID],
+                                        (errT, resultT) => {
+                                            if (errT) {
+                                                return res.status(400).send({
+                                                    message: errT.sqlMessage,
+                                                });
+                                            } else if (resultT.length === 0) {
+                                                return res.status(204).send({
+                                                    message: "Keine Daten gefunden.",
+                                                })
+                                            } else {
+                                                return res.status(200).send({
+                                                    message: "Erfolgreich",
+                                                    data: result,
+                                                    userdevice: resultT
+                                                });
+                                            }
+                                        }
+                                    )
+                                }
+                            }
+                        );
+                    }
                 }
             }
         )
