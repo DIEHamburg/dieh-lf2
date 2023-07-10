@@ -192,7 +192,7 @@ function addContentO () {
                     cButton = document.createElement("button");
 
                 oTable.appendChild(cRow);
-                cCell.innerHTML = "#" + oData[i].bestellungID + " - " + oData[i].firma + " (" + oData[i].firstName + " " + oData[i].lastName + ")";
+                cCell.innerHTML = "#" + oData[i].bestellungID + " - " + oData[i].firma + " (" + oData[i].firstName + " " + oData[i].lastName + ") - Bruttopreis:" + oData[i].bBruttoVK.toFixed(2) + "€";
                 cCell.style.backgroundColor = "rgba(238, 238, 238, 0.945)";
                 cCell.style.textAlign = "left";
                 cRow.appendChild(cCell);
@@ -834,8 +834,7 @@ function onChangeOrderStatus (oID) {
         cSelect = document.getElementById("orderStatusSelect_" + oID);
 
     data = {
-        status: cSelect.value,
-        statusChange: true
+        status: cSelect.value
     };
     updateRequest(data, path).then( function(output){
         if (output.status >= 300) {
