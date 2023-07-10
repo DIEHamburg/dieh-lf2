@@ -25,7 +25,10 @@ function initAllOrders () {
                 oObj.innerHTML = e.bestellungID;
                 oTile.appendChild(oObj);
                 oObj = document.createElement("p");
-                oObj.innerHTML = convertOrderStatusToText(e.status);
+                oObj.setAttribute("class", convertOrderStatusToIcon(e.status));
+                oObj.title = convertOrderStatusToText(e.status);
+                oObj.style.color = "rgba(38, 10, 58, 0.932)";
+                oObj.style.fontSize = "1.5rem";
                 oTile.appendChild(oObj);
                 oObj = document.createElement("p");
                 oObj.innerHTML = e.bNettoVK.toFixed(2) + " € (Netto)";

@@ -14,8 +14,9 @@ header {
     box-shadow: 0 .7rem 1rem rgba(80, 19, 121, 0.315);
 }
 footer {
-    background-color: lightskyblue;
-    color: whitesmoke;
+    background-color: white;
+    color: black;
+    box-shadow: 0 -.2rem 0.8rem rgba(80, 19, 121, 0.315);
 }
 /* 
     Classes
@@ -23,16 +24,35 @@ footer {
 .shadow{
     box-shadow: 0 .7rem 1rem rgba(82, 20, 124, 0.315);
 }
+.shadowLow {
+    background-color: white;
+    box-shadow: 0 0.2rem 0.8rem rgba(80, 19, 121, 0.315);
+}
+.shadowLow:hover {
+    background-color: rgb(180, 167, 214, 0.144)
+}
 .logRegDiv {
     background-color: white;
+}
+.inputLogReg {
+    background-color: transparent;
+}
+.selectMain {
+    background-color: transparent;
 }
 .buttonMain {
     color: black;
     background-color: transparent;
 }
+.buttonMain:hover {
+    color: #b4a7d6ff;
+}
 .buttonClose {
     color: black;
     background-color: transparent;
+}
+.buttonClose:hover {
+    color: #b4a7d6ff;
 }
 .buttonOverviewCreate{
     color: black;
@@ -47,8 +67,22 @@ footer {
     background-color: white;
 }
 .ordersTile {
-    background-color: #f9f8fc;
+    background-color: white;
     border-radius: 12px;
+    box-shadow: 0 0.2rem 0.8rem rgba(80, 19, 121, 0.315);
+}
+.ordersTile:hover {
+    background-color: rgba(180, 167, 214, 0.144);
+}
+.buttonnShoppingCart {
+    color: black;
+    background-color: white;
+    box-shadow: 0 0.2rem 0.8rem rgba(80, 19, 121, 0.315);
+}
+.buttonnShoppingCart:hover {
+    color: black;
+    background-color: #b4a7d6ff;
+    box-shadow: 0 0.2rem 0.8rem rgba(80, 19, 121, 0.315);
 }
 /* 
     IDs
@@ -72,4 +106,9 @@ footer {
 }
 #contentOverviewTable button:hover {
     color: #b4a7d6ff;
+}
+#buttonBestellen {
+    color: rgba(38, 10, 58, 0.932);
+    background-color: white;
+    box-shadow: 0 .2rem 0.5rem rgba(82, 20, 124, 0.315);
 }

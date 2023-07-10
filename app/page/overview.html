@@ -60,20 +60,20 @@
                 <input id="editDeviceProducer">
                 <h3>Preise</h3>
                 <label>Einkaufspreis (Netto)</label>
-                <input id="editDevicePPrice">
+                <input id="editDevicePPrice" type="number">
                 <br>
                 <label>Verkaufspreis (Netto)</label>
-                <input id="editDeviceSPriceN">
+                <input id="editDeviceSPriceN" type="number" onchange=onChangeEditDeviceSPriceN()>
                 <br>
                 <label>Verkaufspreis (Mehrwertsteuer 19%)</label>
-                <input id="editDeviceSPriceMwst">
+                <input id="editDeviceSPriceMwst" disabled="true">
                 <br>
                 <label>Verkaufspreis (Brutto)</label>
-                <input id="editDeviceSPriceB">
+                <input id="editDeviceSPriceB" disabled="true">
                 <h3>Eigenschaften</h3>
                 <table id="editDevicePropertiesTable" width="100%"></table><br>
-                <button onclick=onSaveEditDevices()>Speichern</button>
-                <button onclick=onCancelEditDevices()>Abbrechen</button>
+                <button onclick=onSaveEditDevices() class="buttonMain">Speichern</button>
+                <button onclick=onCancelEditDevices() class="buttonMain">Abbrechen</button>
             </dialog>
             <dialog id="editUserDialog" class="shadow logRegDialog">
                 <button id="createDialogClose" onclick=onCancelEditUser() class="fa-solid fa-xmark buttonClose"></button><br>
@@ -93,8 +93,8 @@
                 <input type="checkbox" id="editUserIsAdmin">
                 <h3>Zugewiesene Geräte</h3>
                 <table id="editUsersDevicesTable" width="100%"></table><br>
-                <button onclick=onSaveEditUser()>Speichern</button>
-                <button onclick=onCancelEditUser()>Abbrechen</button>
+                <button onclick=onSaveEditUser() class="buttonMain">Speichern</button>
+                <button onclick=onCancelEditUser() class="buttonMain">Abbrechen</button>
             </dialog>
             <dialog id="editCategoryDialog" class="shadow logRegDialog">
                 <button id="createDialogClose" onclick=onCancelEditCategory() class="fa-solid fa-xmark buttonClose"></button><br>
@@ -105,8 +105,8 @@
                 <h3>Eigenschaften</h3>
                 <table id="editCategoryPropertiesTable" width="100%"></table>
                 <button onclick=onAddNewPropertyToCategory()>Eigenschaft hinzufügen</button><br><br>
-                <button onclick=onSaveEditCategory()>Speichern</button>
-                <button onclick=onCancelEditCategory()>Abbrechen</button>
+                <button onclick=onSaveEditCategory() class="buttonMain">Speichern</button>
+                <button onclick=onCancelEditCategory() class="buttonMain">Abbrechen</button>
             </dialog>
         </main>
         <footer></footer>

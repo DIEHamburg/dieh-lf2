@@ -7,32 +7,54 @@
     <body>
         <header></header>
         <main>
-            <div style="width: 20%; float: left; background-color: white; border-radius: 1rem; margin-left: 3%; margin-right: 2%;" class="shadow">
-                <h2>Bestellung Übersicht</h2>
-                <div id="orderOverview" style="width: 100%;"></div>
-                <div style="clear: both;">
-                    <button style="float:left" onclick=onClickSave()>Bestellen -></button>
-                    <button style="float:right" onclick=onClickAbort()>Abbrechen</button>
+            <div style="width: 90%; float: left; margin-left: 5%">
+                <div style="width: 20%; float: left;">
+                    <h2>Navigation</h2>
+                    <div id="orderCategorySidebar"></div>
                 </div>
-                
-            </div>
-            <div style="width: 70%; float: left;">
-                <div style="width: 10%; float: left;">
-                    <h2>*Gruppen</h2>
-                    <div id="orderCategorySidebar" style="width: 90%;"></div>
-                </div>
-                <div style="width: 88%; float: left; background-color: white; border-radius: 1rem; margin-left: 2%;"  class="shadow">
-                    <h2>Bestellung zusammenstellen</h2>
+                <div style="width: 78%; float: left;">
                     <div style="width: 100%;">
-                        <h3 id="orderCategoryTitle">**Kategorietitel</h3>
-                        <div id="orderCategoryMain" style="width: 100%;"></div>
+                        <div style="width: 40%; margin-left: 2.5%; float: left;">
+                            <hr id="hrOrder">
+                        </div>
+                        <p id="orderCategoryTitle" style=" width: 10%; float: left; margin: 0 2.5%; font-size: large;">Kategorietitel</p>
+                        <div style="width: 40%; margin-right: 2.5%; float: left;">
+                            <hr id="hrOrder">
+                        </div>
+                        <div id="orderCategoryMain" style="width: 100%; clear: both;"></div>
+                    </div>
+                </div>
+            </div>
+            <button onclick=openOrderOverview() class="buttonnShoppingCart">Zum Warenkorb ➞</button>
+            <dialog id="orderOverviewAccept" class="shadow logRegDialog">
+                <div>
+                    <h2 style="margin-bottom: 3%;">Bestellübersicht</h2>
+                    <div id="orderOverview" style="width: 100%;"></div>
+                    <div>
+                        <hr style="width: 100%; height: 2px; margin-bottom: 2%; border: 0px; background-color: rgba(80, 18, 121, 0.24); float: left;">
                     </div>
                     <div style="width: 100%; clear: both;">
-                        <button style="float: left;" class="buttonMain" onclick=onClickBack()>Zurück</button>
-                        <button style="float: right;" class="buttonMain" onclick=onClickNext()>Weiter</button>
+                        <p style="float: left;">Kundenrabatt:</p>
+                        <p id="orderOverviewDiscount" style="float: right;"></p>
+                    </div>
+                    <div style="width: 100%; clear: both;">
+                        <p style="float: left;margin:0px">Summe (Netto):</p>
+                        <p id="orderOverviewNetto" style="float: right;margin:0px"></p>
+                    </div>
+                    <div style="width: 100%; clear: both;">
+                        <p style="float: left; margin:0px; font-size: 14px;">Mwst:</p>
+                        <p id="orderOverviewMwst" style="float: right;margin:0px; font-size: 14px;"></p>
+                    </div>
+                    <div style="width: 100%; clear: both;">
+                        <p style="float: left;font-weight: bold;">Summe (Brutto):</p>
+                        <p id="orderOverviewBrutto" style="float: right;font-weight: bold;"></p>
+                    </div>
+                    <div style="clear: both;">
+                        <button style="margin-left: 0; float: left; font-size: larger;" class="buttonnShoppingCart" onclick=onClickSave()>Bestellen</button>
+                        <button style="margin-right: 0; float: right;" class="buttonMain" onclick=closeOrderOverview()>Abbrechen</button>
                     </div>
                 </div>
-            </div>
+            </dialog>
         </main>
         <footer></footer>
     </body>

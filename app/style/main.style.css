@@ -28,6 +28,11 @@ header {
 footer {
     width: 100%;
     clear: both;
+    position: sticky;
+    bottom: 0%; right: 0; left: 0;
+    border-radius: 12px 12px 0px 0px;
+    padding-top: 1%;
+    padding-bottom: 1%;
 }
 /* 
     Classes
@@ -90,12 +95,11 @@ footer {
     border: none;
     border-radius: 1rem;
     cursor: pointer;
-    padding-bottom: 7%;
-    padding-top: 7%;
+    padding: 4rem 0;
     margin-bottom: 4%;
-    display: flex;
+    margin: 0 2%;
     justify-content: space-between;
-    width: calc(100% / 4);
+    width: calc(100% / 5);
     float: left;
     height: max-content;
 }
@@ -105,12 +109,15 @@ footer {
     cursor: pointer;
     margin-bottom: 4%;
     justify-content: space-between;
-    width: calc(100% / 4);
+    margin-inline: 2%;
+    width: calc(100% / 5);
     float: left;
     height: max-content;
+    padding: 1% 0;
 }
 .ordersTile {
-    width: calc(100% / 3);
+    width: 30%;
+    margin: 4% calc(10%/3);
 }
 /* Select Settings*/
 .selectMain {
@@ -123,6 +130,18 @@ footer {
 .selectMain:focus {
     outline: none;
     font-size: larger;
+}
+.buttonnShoppingCart {
+    font-size: medium;
+    position: sticky;
+    float: right;
+    bottom: 10%;
+    border: none;
+    border-radius: 0.25rem; 
+    font-weight: bold;
+    padding: 1% 6%;
+    margin: .5%;
+    cursor: pointer;
 }
 /* 
     IDs
@@ -139,8 +158,8 @@ footer {
 }
 #contentOverview {
     width: 75%; 
+    margin-bottom: 4%;
     float: left;
-    text-align: center;
 }
 #contentOverview td {
     padding: 10px;
@@ -157,4 +176,17 @@ footer {
 #optionSelect:focus {
     outline: none;
     font-size: larger;
+}
+#hrOrder {
+    border-top: dotted 3px #351c755e; 
+    border-left-color: transparent; 
+    border-bottom-color: transparent; 
+    border-right-color: transparent;
+}
+#buttonBestellen {
+    border: none;
+    border-radius: 0.25rem; 
+    font-weight: bold;
+    padding: 2% 10%;
+    cursor: pointer;
 }
