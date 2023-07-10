@@ -257,6 +257,8 @@ function onOpenEditDevice (dID) {
                 oOption.innerHTML = e.kategorieName;
                 oSelect.appendChild(oOption);
             });
+            let devicePropertiesTable   = document.getElementById("editDevicePropertiesTable");
+            devicePropertiesTable.innerHTML = "";
             getRequest("/device", dID).then( function(output){
                 let deviceName              = document.getElementById("editDeviceName"),
                     deviceCategory          = document.getElementById("editDeviceCategory"),
@@ -265,7 +267,6 @@ function onOpenEditDevice (dID) {
                     deviceSellPriceNetto    = document.getElementById("editDeviceSPriceN"),
                     deviceSellPriceMwst     = document.getElementById("editDeviceSPriceMwst"),
                     deviceSellPriceBrutto   = document.getElementById("editDeviceSPriceB"),
-                    devicePropertiesTable   = document.getElementById("editDevicePropertiesTable"),
                     newTRow,
                     newTCell,
                     newInput;
@@ -281,7 +282,6 @@ function onOpenEditDevice (dID) {
                     deviceSellPriceMwst.value   	= "";
                     deviceSellPriceBrutto.value 	= "";
                     alert("Error in function 'onOpenEditDevice()'");
-                    devicePropertiesTable.innerHTML = "";
                 } else {
                     window.diehEditDevices          = output.data[0];
                     let oData                       = window.diehEditDevices;
@@ -609,22 +609,22 @@ function onOpenEditCategory (cID) {
         if (output.status >= 300) {
             alert(output.message);
         } else {
-            getRequest(pPath, "").then( function(cOutput){
-                let pTable  = document.getElementById("editCategoryPropertiesTable"),
+            let pTable  = document.getElementById("editCategoryPropertiesTable"),
                     pRow,
                     pCell,
                     pInput;
                 
                 pTable.innerHTML = "";
+                pRow = document.createElement("tr");
+                pTable.appendChild(pRow);
+                pCell = document.createElement("th");
+                pCell.innerHTML = "Eigenschaft";
+                pRow.appendChild(pCell);
+            getRequest(pPath, "").then( function(cOutput){
                 if (cOutput.status >= 300) {
                     alert(cOutput.message);
                 } else {
                     let cData = cOutput.data;
-                    pRow = document.createElement("tr");
-                    pTable.appendChild(pRow);
-                    pCell = document.createElement("th");
-                    pCell.innerHTML = "Eigenschaft";
-                    pRow.appendChild(pCell);
                     cData.forEach(ce => {
                         pRow = document.createElement("tr");
                         pTable.appendChild(pRow);
