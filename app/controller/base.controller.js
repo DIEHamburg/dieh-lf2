@@ -120,7 +120,7 @@ function convertOrderStatusToText(status) {
             return "Gelöscht ";
             break;
         case 2:
-            return "Offen ";
+            return "Bestellt ";
             break;
         case 3:
             return "In Bearbeitung ";

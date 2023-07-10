@@ -7,15 +7,6 @@
     <body>
         <header></header>
         <main>
-            <div style="width: 20%; float: left; background-color: white; border-radius: 1rem; margin-left: 3%; margin-right: 2%;" class="shadow">
-                <h2>Bestellung Übersicht</h2>
-                <div id="orderOverview" style="width: 100%;"></div>
-                <div style="clear: both;">
-                    <button style="float:left" onclick=onClickSave()>Bestellen -></button>
-                    <button style="float:right" onclick=onClickAbort()>Abbrechen</button>
-                </div>
-                
-            </div>
             <div style="width: 70%; float: left;">
                 <div style="width: 10%; float: left;">
                     <h2>*Gruppen</h2>
@@ -33,6 +24,29 @@
                     </div>
                 </div>
             </div>
+            <button onclick=openOrderOverview()>Zum Warenkorb -></button>
+            <dialog id="orderOverviewAccept" class="shadow logRegDialog">
+                <div>
+                    <h2>Bestellübersicht</h2>
+                    <div id="orderOverview" style="width: 100%;"></div>
+                    <div style="width: 100%; clear: both;">
+                        <p style="float: left;margin:0px">Summe (Netto):</p>
+                        <p id="orderOverviewNetto" style="float: right;margin:0px"></p>
+                    </div>
+                    <div style="width: 100%; clear: both;">
+                        <p style="float: left;margin:0px">Mwst:</p>
+                        <p id="orderOverviewMwst" style="float: right;margin:0px"></p>
+                    </div>
+                    <div style="width: 100%; clear: both;">
+                        <p style="float: left;font-weight: bold;">Summe (Brutto):</p>
+                        <p id="orderOverviewBrutto" style="float: right;font-weight: bold;"></p>
+                    </div>
+                    <div style="clear: both;">
+                        <button style="float:left" onclick=closeOrderOverview()>Abbrechen</button>
+                        <button style="float:right" onclick=onClickSave()>Bestellen</button>
+                    </div>
+                </div>
+            </dialog>
         </main>
         <footer></footer>
     </body>

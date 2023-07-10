@@ -16,10 +16,6 @@ function initOrderPage () {
         if (output.status >= 300) {
             alert("Error in function 'initOrderPage()'");
         } else {
-            const   queryString = window.location.search,
-                    urlParams   = new URLSearchParams(queryString),
-                    orderID     = urlParams.get('id');
-
             window.diehAllCategories = output.data;
             
             window.diehAllCategories.forEach(e => {
@@ -30,34 +26,44 @@ function initOrderPage () {
                 oObject = document.createElement("br");
                 oSidebar.appendChild(oObject);
             });
-
-            getRequest("/order", orderID).then( function(output){
-                let oMainContainer  = document.getElementById("orderCategoryMain"),
-                    oData;
-
-                oMainContainer.innerHTML   = "";
-                window.diehEditCurrOrder = [];
-                if (output.status >= 300) {
-                    alert("Error in function 'initOrderPage()'");
-                } else {
-                    window.diehEditCurrOrder = output.data;
-                    oData = window.diehEditCurrOrder;
-                    _initOverviewSidebar();
-                    onSelectCategory(window.diehAllCategories[0].kategorieID);
-                }
-            });
+            getActualOrder();
         }
     })
+}
+
+function getActualOrder () {
+    const   queryString = window.location.search,
+            urlParams   = new URLSearchParams(queryString),
+            orderID = urlParams.get('id');
+    getRequest("/order", orderID).then( function(output){
+        let oMainContainer  = document.getElementById("orderCategoryMain"),
+            oData;
+
+        oMainContainer.innerHTML   = "";
+        window.diehEditCurrOrder = [];
+        if (output.status >= 300) {
+            alert("Error in function 'initOrderPage()'");
+        } else {
+            window.diehEditCurrOrder = output.data;
+            oData = window.diehEditCurrOrder;
+            _initOverviewSidebar();
+            onSelectCategory(window.diehAllCategories[0].kategorieID);
+        }
+    });
 }
 
 function _initOverviewSidebar () {
     let oData           = window.diehEditCurrOrder[0],
         oOverview        = document.getElementById("orderOverview"),
         lastCategory    = 0,
+        dRow,
         dObj;
 
-    oOverview.innerHTML = "";
-    oData.geraete.forEach(de => {
+        oOverview.innerHTML = "";
+        document.getElementById("orderOverviewNetto").innerHTML  = oData.bNettoVK + "€";
+        document.getElementById("orderOverviewMwst").innerHTML   = oData.bMwstVK + "€";
+        document.getElementById("orderOverviewBrutto").innerHTML = oData.bBruttoVK + "€";
+        oData.geraete.forEach(de => {
         if (de.selected){
             if (de.kategorieID !== lastCategory) {
                 dObj                = document.createElement("h4");
@@ -66,16 +72,20 @@ function _initOverviewSidebar () {
                 oOverview.appendChild(dObj);
                 lastCategory        = de.kategorieID;
             }
+            dRow = document.createElement("div");
+            dRow.style.width = "100%";
+            dRow.style.clear = "both";
+            oOverview.appendChild(dRow);
             dObj = document.createElement("p");
             dObj.innerHTML = de.menge;
             dObj.id = "positionCount_exist_" + de.geraetID;
             dObj.style.float = "left";
-            oOverview.appendChild(dObj);
+            dRow.appendChild(dObj);
             dObj = document.createElement("p");
             dObj.innerHTML = "x&nbsp" + de.geraetName;
             dObj.id = "positionName_exist_" + de.geraetID;
             dObj.style.float = "left";
-            oOverview.appendChild(dObj);
+            dRow.appendChild(dObj);
             dObj = document.createElement("i");
             dObj.style.display = "block"
             dObj.style.marginBlockStart = "1em"
@@ -84,16 +94,16 @@ function _initOverviewSidebar () {
             dObj.onclick = function(){onRemoveExistPosition(de.geraetID)}
             dObj.className = "fa-solid fa-xmark";
             dObj.style.float = "right";
-            oOverview.appendChild(dObj);
+            dRow.appendChild(dObj);
             dObj = document.createElement("p");
             dObj.innerHTML = "€";
             dObj.style.float = "right";
-            oOverview.appendChild(dObj);
+            dRow.appendChild(dObj);
             dObj = document.createElement("p");
-            dObj.innerHTML = de.nettoVK;
+            dObj.innerHTML = (de.nettoVK * de.menge).toFixed(2);
             dObj.id = "positionPrice_exist_" + de.geraetID;
             dObj.style.float = "right";
-            oOverview.appendChild(dObj);
+            dRow.appendChild(dObj);
         }
     });
 }
@@ -174,10 +184,103 @@ function onClickAbort () {
 }
 
 function onClickSave () {
+    let orderID = window.diehEditCurrOrder[0].bestellungID,
+        wVar = window.diehOrderChangesCache,
+        data,
+        path = "/posten",
+        oPosCount;
+
+    if (wVar) {
+        wVar.forEach(e => {
+            oPosCount = document.getElementById("posTileCount_" + e.dID);
+            data = {
+                geraetID: e.dID, 
+                bestellungID: orderID,
+                menge: parseInt(oPosCount.value)
+            };
+            postRequest(data, path).then( function(output){
+                if (output.status >= 300) {
+                    alert(output.message);
+                } else {
+                    refreshOrder(2);
+                }
+            });
+        });
+        wVar = [];
+    }
 }
 
 function onChangeExistPos (dID) {
+    cachePosChange(dID);
 }
 
 function onChangeNewPos (dID) {
+    cachePosChange(dID);
+}
+
+function cachePosChange (dID) {
+    let wVar;
+
+    if (!window.diehOrderChangesCache) {
+        window.diehOrderChangesCache = [];
+    }
+    wVar = window.diehOrderChangesCache;
+    if (!wVar.find(e => e.dID === dID)) {
+        wVar.push({
+            dID: dID,
+        });
+    }
+}
+
+function refreshOrder (oStatus) {
+    const   queryString = window.location.search,
+            urlParams   = new URLSearchParams(queryString),
+            orderID     = urlParams.get('id');
+    let path = "/order/" + orderID,
+        data;
+
+    data = {
+        status: oStatus
+    }
+    updateRequest(data, path).then( function(output){
+        if (output.status >= 300) {
+            alert(output.message);
+        } else {
+            getActualOrder();
+        }
+    });
+}
+
+function openOrderOverview () {
+    let orderID = window.diehEditCurrOrder[0].bestellungID,
+        wVar = window.diehOrderChangesCache,
+        data,
+        path = "/posten",
+        oPosCount;
+
+    if (wVar) {
+        wVar.forEach(e => {
+            oPosCount = document.getElementById("posTileCount_" + e.dID);
+            data = {
+                geraetID: e.dID, 
+                bestellungID: orderID,
+                menge: parseInt(oPosCount.value)
+            };
+            postRequest(data, path).then( function(output){
+                if (output.status >= 300) {
+                    alert(output.message);
+                } else {
+                    refreshOrder(0);
+                    document.getElementById("orderOverviewAccept").showModal();
+                }
+            });
+        });
+        wVar = [];
+    } else {
+        document.getElementById("orderOverviewAccept").showModal();
+    }
+}
+
+function closeOrderOverview () {
+    document.getElementById("orderOverviewAccept").close();
 }

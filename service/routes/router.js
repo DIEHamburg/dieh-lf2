@@ -1265,7 +1265,7 @@ router.post('/order', userMiddleware.isLoggedIn, userMiddleware.isAdmin, (req, r
                         message: err.sqlMessage,
                     });
                 } else {
-                    db.query('SELECT bestellungID, uuid, status, bNettoEK, bNettoVK, bMwstVK, bBruttoVK, bLieferungVK FROM bestellungen WHERE bestellungID = @@IDENTITY LIMIT 1;',
+                    db.query('SELECT bestellungID, uuid, status, bNettoEK, bNettoVK, bMwstVK, bBruttoVK FROM bestellungen WHERE bestellungID = @@IDENTITY LIMIT 1;',
                             [req.params.id],
                             (errT, resultT) => {
                                 if (errT) {
@@ -1297,7 +1297,7 @@ router.get('/order/:id', userMiddleware.isLoggedIn, userMiddleware.isAdmin, (req
     //         message: 'Unzureichende Berechtigungen!',
     //     });
     // } else {
-        db.query('SELECT DISTINCT b.bestellungID, uuid, status, bNettoEK, bNettoVK, bMwstVK, bBruttoVK, bLieferungVK, k.kategorieID, kategorieName FROM bestellungen AS b LEFT JOIN posten AS p ON b.bestellungID = p.bestellungID LEFT JOIN geraete AS g on p.geraetID = g.geraetID LEFT JOIN kategorien AS k ON g.kategorieID = k.kategorieID WHERE b.bestellungID = ?;',
+        db.query('SELECT DISTINCT b.bestellungID, uuid, status, bNettoEK, bNettoVK, bMwstVK, bBruttoVK, k.kategorieID, kategorieName FROM bestellungen AS b LEFT JOIN posten AS p ON b.bestellungID = p.bestellungID LEFT JOIN geraete AS g on p.geraetID = g.geraetID LEFT JOIN kategorien AS k ON g.kategorieID = k.kategorieID WHERE b.bestellungID = ?;',
             [req.params.id],
             (Oerr, Oresult) => {
                 if (Oerr) {
@@ -1453,7 +1453,7 @@ router.get('/orders/:filter', userMiddleware.isLoggedIn, userMiddleware.isAdmin,
     // no Admin and not the own id
     if (   res.isAdmin 
         && req.params.filter === "all" ) {
-        db.query('SELECT bestellungID, uuid, status, bNettoEK, bNettoVK, bMwstVK, bBruttoVK, bLieferungVK FROM bestellungen ORDER BY betsellungID ASC;',
+        db.query('SELECT bestellungID, uuid, status, bNettoEK, bNettoVK, bMwstVK, bBruttoVK FROM bestellungen ORDER BY betsellungID ASC;',
             (err, result) => {
                 if (err) {
                     return res.status(400).send({
@@ -1473,7 +1473,7 @@ router.get('/orders/:filter', userMiddleware.isLoggedIn, userMiddleware.isAdmin,
         )
     // User or Admin can get orders for the :filter uuid
     } else if (req.params.filter === "personal") {
-        db.query('SELECT bestellungID, uuid, status, bNettoVK, bMwstVK, bBruttoVK, bLieferungVK FROM bestellungen WHERE uuid = ? AND status != 1 ORDER BY bestellungID ASC;',
+        db.query('SELECT bestellungID, uuid, status, bNettoVK, bMwstVK, bBruttoVK FROM bestellungen WHERE uuid = ? AND status != 1 ORDER BY bestellungID ASC;',
             [req.userData.uuid],
             (err, result) => {
                 if (err) {
@@ -1492,6 +1492,187 @@ router.get('/orders/:filter', userMiddleware.isLoggedIn, userMiddleware.isAdmin,
                 }
             }
         )
+    }
+});
+
+router.put('/order/:id', userMiddleware.isLoggedIn, userMiddleware.isAdmin, (req, res, next) => {
+    // if (!res.isAdmin) {
+    //     return res.status(401).send({
+    //         message: 'Unzureichende Berechtigungen!',
+    //     });
+    // } else {
+        let bStatus         = parseInt(req.body.status),
+            bNettoEK        = 0.00,
+            bNettoVK        = 0.00,
+            bMwstVK         = 0.00,
+            bBruttoVK       = 0.00;
+
+        db.query('SELECT ROUND(nettoEK*menge, 2) AS nettoEK, ROUND(nettoVK*menge, 2) AS nettoVK FROM posten AS p LEFT JOIN geraete AS g ON p.geraetID = g.geraetID WHERE bestellungID = ?;',
+            [req.params.id],
+            (errS, resultS) => {
+                if (errS) {
+                    return res.status(400).send({
+                        message: errS.sqlMessage,
+                    });
+                } else {
+                    resultS.forEach(sElementForEach => {
+                        bNettoEK = bNettoEK + parseFloat(sElementForEach.nettoEK);
+                        bNettoVK = bNettoVK + parseFloat(sElementForEach.nettoVK);
+                    });
+                    bMwstVK = (bNettoVK / 100 * 19).toFixed(2);
+                    bBruttoVK = (bNettoVK / 100 * 119).toFixed(2);
+                    db.query('UPDATE bestellungen SET status = ?, bNettoEK = ?, bNettoVK = ?, bMwstVK = ?, bBruttoVK = ? WHERE bestellungID = ?;',
+                        [bStatus, bNettoEK, bNettoVK, bMwstVK, bBruttoVK, req.params.id],
+                        (err, result) => {
+                            if (err) {
+                                return res.status(400).send({
+                                    message: err.sqlMessage,
+                                });
+                            } else {
+                                db.query('SELECT bestellungID, uuid, status, bNettoEK, bNettoVK, bMwstVK, bBruttoVK FROM bestellungen WHERE bestellungID = ? LIMIT 1;',
+                                    [req.params.id],
+                                    (errT, resultT) => {
+                                        if (errT) {
+                                            return res.status(400).send({
+                                                message: errT.sqlMessage,
+                                            });
+                                        } else if (resultT.length === 0) {
+                                            return res.status(204).send({
+                                                message: "Keine Daten gefunden.",
+                                            })
+                                        } else {
+                                            return res.status(200).send({
+                                                message: "Erfolgreich",
+                                                data: result,
+                                                category: resultT
+                                            });
+                                        }
+                                    }
+                                )
+                            }
+                        }
+                    );
+                }
+            }
+        );
+    // }
+});
+
+router.post('/posten', userMiddleware.isLoggedIn, userMiddleware.isAdmin, (req, res, next) => {
+    // if (!res.isAdmin) {
+    //     return res.status(401).send({
+    //         message: 'Unzureichende Berechtigungen!',
+    //     });
+    // } else {
+    // VALIDATION MISSING !!!
+        db.query('SELECT postenID, geraetID, bestellungID, menge FROM posten WHERE geraetID = ? AND bestellungID = ? LIMIT 1;',
+            [req.body.geraetID, req.body.bestellungID],
+            (err, result) => {
+                if (err) {
+                    return res.status(400).send({
+                        message: err.sqlMessage,
+                    });
+                } else if (result.length === 0) {
+                    db.query("INSERT INTO posten (geraetID, bestellungID, menge) VALUES (?, ?, ?)",
+                        [req.body.geraetID, req.body.bestellungID, req.body.menge],
+                        (CreateErr, CreateResult) => {
+                            if (CreateErr) {
+                                return res.status(400).send({
+                                    message: CreateErr.sqlMessage,
+                                });
+                            } else {
+                                db.query('SELECT postenID, geraetID, bestellungID, menge FROM posten WHERE postenID = @@IDENTITY LIMIT 1;',
+                                    (CreateErr2, CreateResult2) => {
+                                        if (CreateErr2) {
+                                            return res.status(400).send({
+                                                message: CreateErr2.sqlMessage,
+                                            });
+                                        } else if (CreateResult2.length === 0) {
+                                            return res.status(404).send({
+                                                message: "Keine Daten gefunden.",
+                                            })
+                                        } else {
+                                            return res.status(200).send({
+                                                message: "Erstellt",
+                                                data: CreateResult2
+                                            });
+                                        }
+                                    }
+                                );
+                            }
+                        }
+                    );
+                } else {
+                    db.query('UPDATE posten SET geraetID = ?, bestellungID = ?, menge = ? WHERE postenID = ?;',
+                        [req.body.geraetID, req.body.bestellungID, req.body.menge, result[0].postenID],
+                        (UpdateError, UpdateResult) => {
+                            if (UpdateError) {
+                                return res.status(400).send({
+                                    message: UpdateError.sqlMessage,
+                                });
+                            } else {
+                                db.query('SELECT postenID, geraetID, bestellungID, menge FROM posten WHERE postenID = ? LIMIT 1;',
+                                    [result[0].postenID],
+                                    (errT, resultT) => {
+                                        if (errT) {
+                                            return res.status(400).send({
+                                                message: errT.sqlMessage,
+                                            });
+                                        } else if (resultT.length === 0) {
+                                            return res.status(204).send({
+                                                message: "Keine Daten gefunden.",
+                                            })
+                                        } else {
+                                            return res.status(200).send({
+                                                message: "Erfolgreich",
+                                                data: result,
+                                                userdevice: resultT
+                                            });
+                                        }
+                                    }
+                                )
+                            }
+                        }
+                    )
+                }
+            }
+        )
+    // }
+});
+
+router.delete('/posten/:geraetID/:orderID', userMiddleware.isLoggedIn, userMiddleware.isAdmin, (req, res, next) => {
+    if (res.isAdmin) {
+        db.query('SELECT usersGeraeteID FROM usersGeraete WHERE geraetID = ? AND uuid = ? LIMIT 1;',
+            [req.params.geraetID, req.params.uuid],
+            (err, result) => {
+                if (err) {
+                    return res.status(400).send({
+                        message: err.sqlMessage,
+                    });
+                } else if (result.length <= 0) {
+                    return res.status(404).send({
+                        message: 'Kein Wert gefunden.',
+                    });
+                }
+                db.query('DELETE FROM usersGeraete WHERE usersGeraeteID = ?;',
+                    [result[0].usersGeraeteID],
+                    (delError, delResult) => {
+                        if (delError) {
+                            return res.status(400).send({
+                                message: delError.sqlMessage,
+                            });
+                        }
+                        return res.status(200).send({
+                            message: "Erfolgreich gelöscht"
+                        });
+                    }
+                )
+            }
+        )
+    } else {
+        return res.status(401).send({
+            message: 'Unzureichende Berechtigungen!',
+        });
     }
 });
 
