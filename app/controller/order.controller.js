@@ -211,7 +211,8 @@ function onChangeNewPos (dID) {
 }
 
 function cachePosChange (dID) {
-    let wVar;
+    let wVar,
+        oPosCount = document.getElementById("posTileCount_" + dID);
 
     if (!window.diehOrderChangesCache) {
         window.diehOrderChangesCache = [];
@@ -220,7 +221,13 @@ function cachePosChange (dID) {
     if (!wVar.find(e => e.dID === dID)) {
         wVar.push({
             dID: dID,
+            dCount: parseInt(oPosCount.value)
         });
+    } else {
+        let fObj    = wVar.find(e => e.dID === dID);
+        
+        fObj.dID    = dID;
+        fObj.dCount = parseInt(oPosCount.value);
     }
 }
 
@@ -256,7 +263,7 @@ function openOrderOverview () {
             data = {
                 geraetID: e.dID, 
                 bestellungID: orderID,
-                menge: parseInt(oPosCount.value)
+                menge: e.dCount
             };
             postRequest(data, path).then( function(output){
                 if (output.status >= 300) {
