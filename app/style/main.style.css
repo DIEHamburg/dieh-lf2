@@ -75,6 +75,14 @@ footer {
     cursor: pointer;
     border-radius: 0.25rem; 
 }
+.buttonOverviewCreate {
+    border: none;
+    padding: 2%;
+    font-size: larger;
+    cursor: pointer;
+    border-radius: 0.25rem; 
+    width: 90%;
+}
 .newOrderBtn {
     font-size: larger;
     border: none;
@@ -131,4 +139,16 @@ footer {
     width: 70%; 
     float: left;
     text-align: center;
+}
+#optionSelect {
+    border: none;
+    font-size: larger;
+    cursor: pointer;
+    border-radius: 0.25rem; 
+    padding: 2%;
+    width: 90%;
+}
+#optionSelect:focus {
+    outline: none;
+    font-size: larger;
 }
