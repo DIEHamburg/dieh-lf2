@@ -28,11 +28,11 @@ header {
 footer {
     width: 100%;
     clear: both;
-    position: fixed;
+    position: sticky;
     bottom: 0%; right: 0; left: 0;
     border-radius: 12px 12px 0px 0px;
-    padding: 2%;
-    padding-bottom: 2%;
+    padding-top: 1%;
+    padding-bottom: 1%;
 }
 /* 
     Classes
