@@ -65,9 +65,10 @@ function _initOverviewSidebar () {
         dObj;
 
         oOverview.innerHTML = "";
-        document.getElementById("orderOverviewNetto").innerHTML  = oData.bNettoVK + "€";
-        document.getElementById("orderOverviewMwst").innerHTML   = oData.bMwstVK + "€";
-        document.getElementById("orderOverviewBrutto").innerHTML = oData.bBruttoVK + "€";
+        document.getElementById("orderOverviewNetto").innerHTML     = oData.bNettoVK + "€";
+        document.getElementById("orderOverviewMwst").innerHTML      = oData.bMwstVK + "€";
+        document.getElementById("orderOverviewBrutto").innerHTML    = oData.bBruttoVK + "€";
+        document.getElementById("orderOverviewDiscount").innerHTML  = oData.bKundenrabatt + "€";
         oData.geraete.forEach(de => {
         if (de.selected){
             if (de.kategorieID !== lastCategory) {
@@ -226,9 +227,6 @@ function refreshOrder (oStatus) {
             alert(output.message);
         } else {
             getActualOrder();
-            if (document.getElementById("orderOverviewAccept")) {
-                document.getElementById("orderOverviewAccept").close();
-            }
         }
     });
 }
