@@ -378,8 +378,8 @@ router.get('/device/:id', userMiddleware.isLoggedIn, userMiddleware.isAdmin, (re
                     })
                 } else {
                     result[0].properties = [];
-                    db.query('SELECT e.eigenschaftID, e.kategorieID, eigenschaft, wertID, w.geraetID, wert FROM eigenschaften AS e LEFT JOIN werte AS w ON w.eigenschaftID = e.eigenschaftID WHERE e.loeschkennzeichen = 0 AND e.kategorieID = ? AND (w.geraetID = ? OR w.geraetID IS NULL)',
-                        [result[0].kategorieID, req.params.id],
+                    db.query('SELECT e.eigenschaftID, e.kategorieID, eigenschaft, wertID, w.geraetID, wert FROM eigenschaften AS e LEFT JOIN werte AS w ON w.eigenschaftID = e.eigenschaftID AND w.geraetID = ? WHERE e.loeschkennzeichen = 0 AND e.kategorieID = ?;',
+                        [req.params.id, result[0].kategorieID],
                         (errT, resultT) => {
                             if (errT) {
                                 return res.status(400).send({
