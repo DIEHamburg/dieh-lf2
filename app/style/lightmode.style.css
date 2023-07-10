@@ -24,10 +24,20 @@ footer {
 .shadow{
     box-shadow: 0 .7rem 1rem rgba(82, 20, 124, 0.315);
 }
+.shadowLow {
+    background-color: white;
+    box-shadow: 0 0.2rem 0.8rem rgba(80, 19, 121, 0.315);
+}
+.shadowLow:hover {
+    background-color: rgb(180, 167, 214, 0.144)
+}
 .logRegDiv {
     background-color: white;
 }
 .inputLogReg {
+    background-color: transparent;
+}
+.selectMain {
     background-color: transparent;
 }
 .buttonMain {
@@ -51,18 +61,22 @@ footer {
     background-color: white;
 }
 .ordersTile {
-    background-color: #f9f8fc;
+    background-color: white;
     border-radius: 12px;
+    box-shadow: 0 0.2rem 0.8rem rgba(80, 19, 121, 0.315);
+}
+.ordersTile:hover {
+    background-color: rgba(180, 167, 214, 0.144);
 }
 .buttonnShoppingCart {
     color: black;
     background-color: white;
-    box-shadow: 0 0.2rem 0.8rem rgba(80, 19, 121, 0.315);;
+    box-shadow: 0 0.2rem 0.8rem rgba(80, 19, 121, 0.315);
 }
 .buttonnShoppingCart:hover {
     color: black;
     background-color: #b4a7d6ff;
-    box-shadow: 0 0.2rem 0.8rem rgba(80, 19, 121, 0.315);;
+    box-shadow: 0 0.2rem 0.8rem rgba(80, 19, 121, 0.315);
 }
 /* 
     IDs

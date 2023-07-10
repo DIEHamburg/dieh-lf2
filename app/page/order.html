@@ -7,7 +7,7 @@
     <body>
         <header></header>
         <main>
-            <div style="width: 90%; float: left;">
+            <div style="width: 90%; float: left; margin-left: 5%">
                 <div style="width: 20%; float: left;">
                     <h2>Navigation</h2>
                     <div id="orderCategorySidebar"></div>
@@ -28,8 +28,11 @@
             <button onclick=openOrderOverview() class="buttonnShoppingCart">Zum Warenkorb ➞</button>
             <dialog id="orderOverviewAccept" class="shadow logRegDialog">
                 <div>
-                    <h2 style="margin-bottom: 10%;">Bestellübersicht</h2>
+                    <h2 style="margin-bottom: 3%;">Bestellübersicht</h2>
                     <div id="orderOverview" style="width: 100%;"></div>
+                    <div>
+                        <hr style="width: 100%; height: 2px; margin-bottom: 2%; border: 0px; background-color: rgba(80, 18, 121, 0.24); float: left;">
+                    </div>
                     <div style="width: 100%; clear: both;">
                         <p style="float: left;">Kundenrabatt:</p>
                         <p id="orderOverviewDiscount" style="float: right;"></p>
@@ -39,16 +42,16 @@
                         <p id="orderOverviewNetto" style="float: right;margin:0px"></p>
                     </div>
                     <div style="width: 100%; clear: both;">
-                        <p style="float: left;margin:0px">Mwst:</p>
-                        <p id="orderOverviewMwst" style="float: right;margin:0px"></p>
+                        <p style="float: left; margin:0px; font-size: 14px;">Mwst:</p>
+                        <p id="orderOverviewMwst" style="float: right;margin:0px; font-size: 14px;"></p>
                     </div>
                     <div style="width: 100%; clear: both;">
                         <p style="float: left;font-weight: bold;">Summe (Brutto):</p>
                         <p id="orderOverviewBrutto" style="float: right;font-weight: bold;"></p>
                     </div>
                     <div style="clear: both;">
-                        <button style="float:left;" class="buttonMain" onclick=closeOrderOverview()>Abbrechen</button>
-                        <button style="float:right;" class="buttonMain" onclick=onClickSave()>Bestellen</button>
+                        <button style="margin-left: 0; float: left; font-size: larger;" class="buttonnShoppingCart" onclick=onClickSave()>Bestellen</button>
+                        <button style="margin-right: 0; float: right;" class="buttonMain" onclick=closeOrderOverview()>Abbrechen</button>
                     </div>
                 </div>
             </dialog>

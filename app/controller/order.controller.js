@@ -154,6 +154,7 @@ function onSelectCategory (catID) {
                 oInnerUl = document.createElement("ul");
                 // oInnerUl.style.textAlign = "left";
                 oInnerUl.style.display = "left";
+                oInnerUl.style.margin = "3% 5%";
                 oInnerContainer.appendChild(oInnerUl);
                 oCellObj = document.createElement("li");
                 oCellObj.style.textAlign = "left";

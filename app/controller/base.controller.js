@@ -177,31 +177,31 @@ function convertOrderStatusToIcon(status) {
 function convertCategoryToIcon(name) {
     switch (name) {
         case "Monitor":
-            return "fa-solid fa-desktop buttonMain shadow";
+            return "fa-solid fa-desktop buttonMain shadowLow";
             break;
         case "Laptop":
-            return "fa-solid fa-laptop buttonMain shadow";
+            return "fa-solid fa-laptop buttonMain shadowLow";
             break;
         case "Maus":
-            return "fa-solid fa-computer-mouse buttonMain shadow";
+            return "fa-solid fa-computer-mouse buttonMain shadowLow";
             break;
         case "Tastatur":
-            return "fa-regular fa-keyboard buttonMain shadow";
+            return "fa-regular fa-keyboard buttonMain shadowLow";
             break;
         case "Webcam":
-            return "fa-solid fa-camera buttonMain shadow";
+            return "fa-solid fa-camera buttonMain shadowLow";
             break;
         case "Headset":
-            return "fa-solid fa-headset buttonMain shadow";
+            return "fa-solid fa-headset buttonMain shadowLow";
             break;
         case "Dockingstation":
-            return "fa-solid fa-plug buttonMain shadow";
+            return "fa-solid fa-plug buttonMain shadowLow";
             break;
         case "PC":
-            return "fa-solid fa-computer buttonMain shadow";
+            return "fa-solid fa-computer buttonMain shadowLow";
             break;
         default:
-            return "fa-solid fa-circle-question buttonMain shadow";
+            return "fa-solid fa-circle-question buttonMain shadowLow";
             break;
     }
 }
