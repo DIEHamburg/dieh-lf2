@@ -169,6 +169,6 @@ footer {
     border: none;
     border-radius: 0.25rem; 
     font-weight: bold;
-    padding: 2%;
+    padding: 2% 10%;
     cursor: pointer;
 }
