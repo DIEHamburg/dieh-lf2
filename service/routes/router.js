@@ -1317,14 +1317,63 @@ router.get('/order/:id', userMiddleware.isLoggedIn, userMiddleware.isAdmin, (req
                                 return res.status(400).send({
                                     message: err.sqlMessage,
                                 });
+                            } else if (result.length === 0) {
+                                Oresult[0].geraete = result;
+                                Oresult[0].geraete.forEach(oelement => {
+                                    oelement.properties = [];
+                                });
+                                db.query('SELECT g.geraetID, geraetName, g.kategorieID, kategorieName, hersteller, nettoEK, nettoVK, mwstVK, bruttoVK FROM usersGeraete AS ug LEFT JOIN geraete AS g ON g.geraetID = ug.geraetID LEFT JOIN kategorien AS k ON g.kategorieID = k.kategorieID WHERE uuid = ? AND g.loeschkennzeichen = 0 ORDER BY kategorieName;',
+                                    [Oresult[0].uuid],
+                                    (errU, resultU) => {
+                                        if (errU) {
+                                            return res.status(400).send({
+                                                message: errU.sqlMessage,
+                                            });
+                                        } else {
+                                            let allDevices = resultU;
+                                            for (let i = 0; i < allDevices.length; i++) {
+                                                allDevices[i].properties = [];
+                                                db.query('SELECT e.eigenschaftID, e.kategorieID, eigenschaft, wertID, w.geraetID, wert FROM eigenschaften AS e LEFT JOIN werte AS w ON w.eigenschaftID = e.eigenschaftID WHERE e.loeschkennzeichen = 0 AND e.kategorieID = ? AND (w.geraetID = ?) ORDER BY eigenschaft;',
+                                                    [allDevices[i].kategorieID, allDevices[i].geraetID],
+                                                    (errTU, resultTU) => {
+                                                        if (errTU) {
+                                                            return res.status(400).send({
+                                                                message: errTU.sqlMessage,
+                                                            });
+                                                        } else {
+                                                            allDevices[i].properties = resultTU;
+                                                            if (    i + 1  === allDevices.length) {
+                                                                Oresult[0].geraete.forEach(e => {
+                                                                    e.selected = true;
+                                                                });
+                                                                for(let Ei = 0; Ei < allDevices.length; Ei++) {
+                                                                    if (Oresult[0].geraete.find(fe => fe.geraetID === allDevices[Ei].geraetID)) {
+                                                                        allDevices.splice(Ei, 1);
+                                                                        Ei--;
+                                                                    } else {
+                                                                        allDevices[Ei].selected = false;
+                                                                    }
+                                                                }
+                                                                Oresult[0].geraete = Oresult[0].geraete.concat(allDevices);
+                                                                Oresult[0].geraete = Oresult[0].geraete.sort((a, b) => {
+                                                                    if (a.kategorieID < b.kategorieID) {
+                                                                        return - 1;
+                                                                    }
+                                                                })
+                                                                return res.status(200).send({
+                                                                    message: "Erfolgreich",
+                                                                    data: Oresult
+                                                                });
+                                                            }
+                                                        }
+                                                    }
+                                                )
+                                            }   
+                                        }
+                                    }
+                                );
                             } else {
                                 Oresult[0].geraete = result;
-                                if (Oresult[0].geraete.length == 0) {
-                                    return res.status(200).send({
-                                        message: "Erfolgreich",
-                                        data: Oresult
-                                    });
-                                }
                                 for (let Oi = 0; Oi < Oresult[0].geraete.length; Oi++) {
                                     Oresult[0].geraete[Oi].properties = [];
                                     db.query('SELECT e.eigenschaftID, e.kategorieID, eigenschaft, wertID, w.geraetID, wert FROM eigenschaften AS e LEFT JOIN werte AS w ON w.eigenschaftID = e.eigenschaftID WHERE e.loeschkennzeichen = 0 AND e.kategorieID = ? AND (w.geraetID = ?) ORDER BY eigenschaft;',
