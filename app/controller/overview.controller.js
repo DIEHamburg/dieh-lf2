@@ -108,11 +108,18 @@ function addContentU () {
                 if (oData[i].firma !== null && oData[i].firma !== "") {
                     cCell.innerHTML = cCell.innerHTML + " (" + oData[i].firma + ")";
                 }
+                cCell.style.backgroundColor = "rgba(238, 238, 238, 0.945)";
+                cCell.style.textAlign = "left";
+                cCell.style.paddingLeft = "3%";
                 cRow.appendChild(cCell);
                 cCell = document.createElement("td");
                 cCell.innerHTML = oData[i].username;
+                cCell.style.backgroundColor = "rgba(238, 238, 238, 0.945)";
+                cCell.style.textAlign = "right";
+                cCell.style.paddingLeft = "3%";
                 cRow.appendChild(cCell);
                 cCell = document.createElement("td");
+                cCell.style.backgroundColor = "transparent";
                 cRow.appendChild(cCell);
                 cButton.setAttribute("class", "fa-solid fa-pen buttonMain");
                 cButton.onclick = function(){onOpenEditUser(oData[i].username)};
@@ -146,6 +153,9 @@ function addContentC () {
 
                 oTable.appendChild(cRow);
                 cCell.innerHTML = oData[i].kategorieName;
+                cCell.style.backgroundColor = "rgba(238, 238, 238, 0.945)";
+                cCell.style.textAlign = "left";
+                cCell.style.paddingLeft = "3%";
                 cRow.appendChild(cCell);
                 cCell = document.createElement("td");
                 cRow.appendChild(cCell);
