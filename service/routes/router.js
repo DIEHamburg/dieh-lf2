@@ -1296,7 +1296,7 @@ router.get('/order/:id', userMiddleware.isLoggedIn, userMiddleware.isAdmin, (req
     //         message: 'Unzureichende Berechtigungen!',
     //     });
     // } else {
-        db.query('SELECT DISTINCT b.bestellungID, uuid, status, bNettoEK, bNettoVK, bMwstVK, bBruttoVK, k.kategorieID, kategorieName FROM bestellungen AS b LEFT JOIN posten AS p ON b.bestellungID = p.bestellungID LEFT JOIN geraete AS g on p.geraetID = g.geraetID LEFT JOIN kategorien AS k ON g.kategorieID = k.kategorieID WHERE b.bestellungID = ?;',
+        db.query('SELECT DISTINCT b.bestellungID, uuid, bKundenrabatt, status, bNettoEK, bNettoVK, bMwstVK, bBruttoVK, k.kategorieID, kategorieName FROM bestellungen AS b LEFT JOIN posten AS p ON b.bestellungID = p.bestellungID LEFT JOIN geraete AS g on p.geraetID = g.geraetID LEFT JOIN kategorien AS k ON g.kategorieID = k.kategorieID WHERE b.bestellungID = ?;',
             [req.params.id],
             (Oerr, Oresult) => {
                 if (Oerr) {
@@ -1500,97 +1500,63 @@ router.put('/order/:id', userMiddleware.isLoggedIn, userMiddleware.isAdmin, (req
     //         message: 'Unzureichende Berechtigungen!',
     //     });
     // } else {
-    if (req.statusChange) {
-        let bStatus = parseInt(req.body.status);
+    let bStatus         = parseInt(req.body.status),
+        bNettoEK        = 0.00,
+        bNettoVK        = 0.00,
+        bMwstVK         = 0.00,
+        bBruttoVK       = 0.00,
+        bDiscountVK     = 0.00;
 
-        db.query('UPDATE bestellungen SET status = ? WHERE bestellungID = ?;',
-            [bStatus, req.params.id],
-            (err, result) => {
-                if (err) {
-                    return res.status(400).send({
-                        message: err.sqlMessage,
-                    });
-                } else {
-                    db.query('SELECT bestellungID, uuid, status, bNettoEK, bNettoVK, bMwstVK, bBruttoVK FROM bestellungen WHERE bestellungID = ? LIMIT 1;',
-                        [req.params.id],
-                        (errT, resultT) => {
-                            if (errT) {
-                                return res.status(400).send({
-                                    message: errT.sqlMessage,
-                                });
-                            } else if (resultT.length === 0) {
-                                return res.status(204).send({
-                                    message: "Keine Daten gefunden.",
-                                })
-                            } else {
-                                return res.status(200).send({
-                                    message: "Erfolgreich",
-                                    data: result,
-                                    category: resultT
-                                });
-                            }
-                        }
-                    )
-                }
-            }
-        );
-    } else {
-        let bStatus         = parseInt(req.body.status),
-            bNettoEK        = 0.00,
-            bNettoVK        = 0.00,
-            bMwstVK         = 0.00,
-            bBruttoVK       = 0.00;
-
-        db.query('SELECT ROUND(nettoEK*menge, 2) AS nettoEK, ROUND(nettoVK*menge, 2) AS nettoVK FROM posten AS p LEFT JOIN geraete AS g ON p.geraetID = g.geraetID WHERE bestellungID = ?;',
-            [req.params.id],
-            (errS, resultS) => {
-                if (errS) {
-                    return res.status(400).send({
-                        message: errS.sqlMessage,
-                    });
-                } else {
-                    resultS.forEach(sElementForEach => {
-                        bNettoEK = bNettoEK + parseFloat(sElementForEach.nettoEK);
-                        bNettoVK = bNettoVK + parseFloat(sElementForEach.nettoVK);
-                    });
-                    bMwstVK = (bNettoVK / 100 * 19).toFixed(2);
-                    bBruttoVK = (bNettoVK / 100 * 119).toFixed(2);
-                    db.query('UPDATE bestellungen SET status = ?, bNettoEK = ?, bNettoVK = ?, bMwstVK = ?, bBruttoVK = ? WHERE bestellungID = ?;',
-                        [bStatus, bNettoEK, bNettoVK, bMwstVK, bBruttoVK, req.params.id],
-                        (err, result) => {
-                            if (err) {
-                                return res.status(400).send({
-                                    message: err.sqlMessage,
-                                });
-                            } else {
-                                db.query('SELECT bestellungID, uuid, status, bNettoEK, bNettoVK, bMwstVK, bBruttoVK FROM bestellungen WHERE bestellungID = ? LIMIT 1;',
-                                    [req.params.id],
-                                    (errT, resultT) => {
-                                        if (errT) {
-                                            return res.status(400).send({
-                                                message: errT.sqlMessage,
-                                            });
-                                        } else if (resultT.length === 0) {
-                                            return res.status(204).send({
-                                                message: "Keine Daten gefunden.",
-                                            })
-                                        } else {
-                                            return res.status(200).send({
-                                                message: "Erfolgreich",
-                                                data: result,
-                                                category: resultT
-                                            });
-                                        }
+    db.query('SELECT ROUND(nettoEK*menge, 2) AS nettoEK, ROUND(nettoVK*menge, 2) AS nettoVK, kundenrabatt FROM posten AS p LEFT JOIN geraete AS g ON p.geraetID = g.geraetID LEFT JOIN bestellungen AS b ON p.bestellungID = b.bestellungID LEFT JOIN users AS u ON b.uuid = u.uuid WHERE p.bestellungID = ?;',
+        [req.params.id],
+        (errS, resultS) => {
+            if (errS) {
+                return res.status(400).send({
+                    message: errS.sqlMessage,
+                });
+            } else {
+                resultS.forEach(sElementForEach => {
+                    bNettoEK = bNettoEK + parseFloat(sElementForEach.nettoEK);
+                    bNettoVK = bNettoVK + parseFloat(sElementForEach.nettoVK);
+                });
+                bDiscountVK = parseFloat((bNettoVK / 100 * parseFloat(resultS[0].kundenrabatt)).toFixed(2));
+                bNettoVK = bNettoVK - bDiscountVK;
+                bMwstVK = (bNettoVK / 100 * 19).toFixed(2);
+                bBruttoVK = (bNettoVK / 100 * 119).toFixed(2);
+                db.query('UPDATE bestellungen SET status = ?, bNettoEK = ?, bNettoVK = ?, bMwstVK = ?, bBruttoVK = ?, bKundenrabatt = ? WHERE bestellungID = ?;',
+                    [bStatus, bNettoEK, bNettoVK, bMwstVK, bBruttoVK, bDiscountVK, req.params.id],
+                    (err, result) => {
+                        if (err) {
+                            return res.status(400).send({
+                                message: err.sqlMessage,
+                            });
+                        } else {
+                            db.query('SELECT bestellungID, uuid, status, bNettoEK, bNettoVK, bMwstVK, bBruttoVK FROM bestellungen WHERE bestellungID = ? LIMIT 1;',
+                                [req.params.id],
+                                (errT, resultT) => {
+                                    if (errT) {
+                                        return res.status(400).send({
+                                            message: errT.sqlMessage,
+                                        });
+                                    } else if (resultT.length === 0) {
+                                        return res.status(204).send({
+                                            message: "Keine Daten gefunden.",
+                                        })
+                                    } else {
+                                        return res.status(200).send({
+                                            message: "Erfolgreich",
+                                            data: result,
+                                            category: resultT
+                                        });
                                     }
-                                )
-                            }
+                                }
+                            )
                         }
-                    );
-                }
+                    }
+                );
             }
-        );
-    }
-
+        }
+    );
     // }
 });
 
