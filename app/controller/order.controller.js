@@ -167,6 +167,9 @@ function onClickNext () {
 function onRemoveExistPosition (dID) {
 }
 
+function onRemoveNewPosition (dID) {
+}
+
 function onClickAbort () {
 }
 
