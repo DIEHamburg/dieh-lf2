@@ -68,7 +68,11 @@ function _initOverviewSidebar () {
         document.getElementById("orderOverviewNetto").innerHTML     = oData.bNettoVK + "€";
         document.getElementById("orderOverviewMwst").innerHTML      = oData.bMwstVK + "€";
         document.getElementById("orderOverviewBrutto").innerHTML    = oData.bBruttoVK + "€";
-        document.getElementById("orderOverviewDiscount").innerHTML  = oData.bKundenrabatt + "€";
+        if(oData.bKundenrabatt !== undefined) {
+            document.getElementById("orderOverviewDiscount").innerHTML  = oData.bKundenrabatt + "€";
+        } else {
+            document.getElementById("orderOverviewDiscount").innerHTML  = "0.00€";
+        }
         oData.geraete.forEach(de => {
         if (de.selected){
             if (de.kategorieID !== lastCategory) {
