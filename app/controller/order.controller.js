@@ -7,11 +7,10 @@ function _onInit () {
 
 function initOrderPage () {
     getRequest("/categories", "personal").then( function(output){
-        let oContainer  = document.getElementById("orderCategorySidebar"),
-            oSidebar    = document.getElementById("orderCategorySidebar"),
+        let oSidebar    = document.getElementById("orderCategorySidebar"),
             oObject;
 
-        oContainer.innerHTML   = "";
+        oSidebar.innerHTML   = "";
         window.diehAllCategories = [];
         if (output.status >= 300) {
             alert("Error in function 'initOrderPage()'");
@@ -21,6 +20,7 @@ function initOrderPage () {
             window.diehAllCategories.forEach(e => {
                 oObject = document.createElement("button");
                 oObject.setAttribute("class", convertCategoryToIcon(e.kategorieName));
+                oObject.title = e.kategorieName;
                 oObject.style.margin = "3%";
                 oObject.style.marginLeft = "0";
                 oObject.style.padding = "10% 0";
@@ -68,7 +68,11 @@ function _initOverviewSidebar () {
         document.getElementById("orderOverviewNetto").innerHTML     = oData.bNettoVK + "€";
         document.getElementById("orderOverviewMwst").innerHTML      = oData.bMwstVK + "€";
         document.getElementById("orderOverviewBrutto").innerHTML    = oData.bBruttoVK + "€";
-        document.getElementById("orderOverviewDiscount").innerHTML  = oData.bKundenrabatt + "€";
+        if(oData.bKundenrabatt !== undefined) {
+            document.getElementById("orderOverviewDiscount").innerHTML  = oData.bKundenrabatt + "€";
+        } else {
+            document.getElementById("orderOverviewDiscount").innerHTML  = "0.00€";
+        }
         oData.geraete.forEach(de => {
         if (de.selected){
             if (de.kategorieID !== lastCategory) {
