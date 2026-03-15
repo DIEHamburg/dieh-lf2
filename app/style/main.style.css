@@ -7,21 +7,186 @@
 */
 * {
     text-align: center;
-    font-family: "Verdana"
+    font-family: "MavenPro"
 }
 body {
     margin: 0px;
 }
 header {
-    width: 100%;
+    border-radius: 0px 0px 12px 12px;
+    position: sticky;
+    top:0; right: 0; left: 0;
+    height: 5%;
+    width: auto;
+    padding: 2rem;
+    margin: 0px;
+    margin-bottom: 4%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
 }
 footer {
     width: 100%;
+    clear: both;
+    position: sticky;
+    bottom: 0%; right: 0; left: 0;
+    border-radius: 12px 12px 0px 0px;
+    padding-top: 1%;
+    padding-bottom: 1%;
 }
 /* 
     Classes
 */
-
+/* Areas */
+.sideBar {
+    width: 15%;
+    float: left;
+    margin: 0 5%;
+}
+.sideBar button {
+    margin: 2% 0;
+}
+.sideBar select {
+    margin: 2% 0;
+}
+/* Login & Registration */
+.logRegDialog {
+    width: auto;
+    margin-left: 25%;
+    margin-right: 25%;
+    padding: 2rem;
+    border: none;
+    border-radius: 0.5rem;
+}
+.inputLogReg {
+    border: none;
+    border-bottom: 1px solid;
+    margin-bottom: 0.5rem;
+}
+.inputLogReg:focus, 
+.inputLogReg:active {
+    outline: none;
+    border-bottom: 1px solid;
+}
+/* Button Settings */
+.buttonMain {
+    border: none;
+    padding: 2%;
+    font-size: larger;
+    cursor: pointer;
+    border-radius: 0.25rem; 
+}
+.buttonClose {
+    border: none;
+    font-size: larger;
+    cursor: pointer;
+    float: right;
+}
+.buttonOverviewCreate {
+    border: none;
+    padding: 2%;
+    font-size: larger;
+    cursor: pointer;
+    border-radius: 0.25rem; 
+    width: 100%;
+}
+.newOrderBtn {
+    font-size: larger;
+    border: none;
+    border-radius: 1rem;
+    cursor: pointer;
+    padding: 4rem 0;
+    margin-bottom: 4%;
+    margin: 0 2%;
+    justify-content: space-between;
+    width: calc(100% / 5);
+    float: left;
+    height: max-content;
+}
+.allOrdersBtn {
+    border: none;
+    border-radius: 1rem;
+    cursor: pointer;
+    margin-bottom: 4%;
+    justify-content: space-between;
+    margin-inline: 2%;
+    width: calc(100% / 5);
+    float: left;
+    height: max-content;
+    padding: 1% 0;
+}
+.ordersTile {
+    width: 30%;
+    margin: 4% calc(10%/3);
+}
+/* Select Settings*/
+.selectMain {
+    border: none;
+    font-size: larger;
+    cursor: pointer;
+    border-radius: 0.25rem; 
+    padding: 2%;
+}
+.selectMain:focus {
+    outline: none;
+    font-size: larger;
+}
+.buttonnShoppingCart {
+    font-size: medium;
+    position: sticky;
+    float: right;
+    bottom: 10%;
+    border: none;
+    border-radius: 0.25rem; 
+    font-weight: bold;
+    padding: 1% 6%;
+    margin: .5%;
+    cursor: pointer;
+}
 /* 
     IDs
 */
+#headerBar a{
+    font-size: 14pt;
+    text-transform: capitalize;
+    text-decoration: none;
+    margin: 0 3rem;
+}
+#logo img{
+    height: 200%;
+    width: auto;
+}
+#contentOverview {
+    width: 75%; 
+    margin-bottom: 4%;
+    float: left;
+}
+#contentOverview td {
+    padding: 10px;
+    border-radius: 0.5rem;
+}
+#optionSelect {
+    border: none;
+    font-size: larger;
+    cursor: pointer;
+    border-radius: 0.25rem; 
+    padding: 2%;
+    width: 100%;
+}
+#optionSelect:focus {
+    outline: none;
+    font-size: larger;
+}
+#hrOrder {
+    border-top: dotted 3px #351c755e; 
+    border-left-color: transparent; 
+    border-bottom-color: transparent; 
+    border-right-color: transparent;
+}
+#buttonBestellen {
+    border: none;
+    border-radius: 0.25rem; 
+    font-weight: bold;
+    padding: 2% 10%;
+    cursor: pointer;
+}

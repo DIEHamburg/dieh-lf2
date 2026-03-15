@@ -14,9 +14,9 @@ app.get(urlLinks, (req, res) => {
     let filename
     if (q.pathname == '/') {
         filename = './app/page/home.html';
-    }
-    else if (q.pathname.includes('.css') || q.pathname.includes('.js') || q.pathname.includes('.html') ||
-             q.pathname.includes('.png') || q.pathname.includes('.jpg')){
+    } else if (q.pathname.includes('.css') || q.pathname.includes('.js') || q.pathname.includes('.html') ||
+             q.pathname.includes('.png') || q.pathname.includes('.jpg') || q.pathname.includes('.woff2') || 
+             q.pathname.includes('.woff')){
         filename = dirPath + q.pathname;
     }
     // all links

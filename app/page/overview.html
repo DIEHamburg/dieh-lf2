@@ -1,0 +1,118 @@
+<html>
+    <head>
+        <script src="./controller/extFile.controller.js"></script>
+        <script src="./controller/base.controller.js"></script>
+        <script src="./controller/overview.controller.js"></script>
+    </head>
+    <body>
+        <header></header>
+        <main>
+            <div class="sideBar"> 
+                <button onclick=openCreateCatDialog() class="buttonOverviewCreate">Kategorie hinzufügen</button><br>
+                <button onclick=openCreateDevDialog() class="buttonOverviewCreate">Geräte hinzufügen</button><br>
+                <select id="optionSelect" onchange=onSelectOption()>
+                    <option>Geräte</option>
+                    <option>Kategorien</option>
+                    <option>Kunden</option>
+                    <option>Bestellungen</option>
+                </select>
+            </div>
+            <div id="contentOverview" >
+                <table id="contentOverviewTable" style="width: 80%;"></table>
+            </div>
+            <dialog id="createCatDialog" class="shadow logRegDialog">
+                <button id="createDialogClose" onclick=onCreateCatDialogClose() class="fa-solid fa-xmark buttonClose"></button><br>
+                <div id="createCatDialogDiv">
+                    <label>Kategorie Bezeichnung</label><br>
+                    <input id="categoryName" class="inputLogReg"><br>
+                    <button class="buttonMain" onclick=onCreateCategory()>Erstellen</button><br>
+                </div>
+            </dialog>
+            <dialog id="createDevDialog" class="shadow logRegDialog">
+                <button id="createDialogClose" onclick=onCreateDevDialogClose() class="fa-solid fa-xmark buttonClose"></button><br>
+                <div id="createDevDialogDiv">
+                    <label>Kategorie Bezeichnung</label><br>
+                    <select id="categorySelect" class="inputLogReg">
+                    </select><br>
+                    <label>Geräte Bezeichnung</label><br>
+                    <input id="deviceName" class="inputLogReg"><br>
+                    <label>Hersteller</label><br>
+                    <input id="producerName" class="inputLogReg"><br>
+                    <label>Netto Einkauf</label><br>
+                    <input id="nettoEK" class="inputLogReg"><br>
+                    <label>Netto Verkauf</label><br>
+                    <input id="nettoVK" class="inputLogReg"><br>
+                    <button class="buttonMain" onclick=onCreateDevice()>Erstellen</button><br>
+                </div>
+            </dialog>
+            <dialog id="editDevicesDialog" class="shadow logRegDialog">
+                <button id="createDialogClose" onclick=onCancelEditDevices() class="fa-solid fa-xmark buttonClose"></button><br>
+                <h1 id="editDeviceTitle">Gerät bearbeiten</h1>
+                <h3>Geräteinfos</h3>
+                <label>Gerätebezeichnung</label>
+                <input id="editDeviceName">
+                <br>
+                <label>Kategorie</label>
+                <select id="editDeviceCategory">
+                </select>
+                <br>
+                <label>Hersteller</label>
+                <input id="editDeviceProducer">
+                <h3>Preise</h3>
+                <label>Einkaufspreis (Netto)</label>
+                <input id="editDevicePPrice" type="number">
+                <br>
+                <label>Verkaufspreis (Netto)</label>
+                <input id="editDeviceSPriceN" type="number" onchange=onChangeEditDeviceSPriceN()>
+                <br>
+                <label>Verkaufspreis (Mehrwertsteuer 19%)</label>
+                <input id="editDeviceSPriceMwst" disabled="true">
+                <br>
+                <label>Verkaufspreis (Brutto)</label>
+                <input id="editDeviceSPriceB" disabled="true">
+                <h3>Eigenschaften</h3>
+                <table id="editDevicePropertiesTable" width="100%"></table><br>
+                <button onclick=onSaveEditDevices() class="buttonMain">Speichern</button>
+                <button onclick=onCancelEditDevices() class="buttonMain">Abbrechen</button>
+            </dialog>
+            <dialog id="editUserDialog" class="shadow logRegDialog">
+                <button id="createDialogClose" onclick=onCancelEditUser() class="fa-solid fa-xmark buttonClose"></button><br>
+                <h1 id="editUserTitle">User bearbeiten</h1>
+                <label>Vor- & Nachname</label>
+                <br>
+                <input id="editUserFirstName">
+                <input id="editUserLastName">
+                <br>
+                <label>Firma</label>
+                <input id="editUserCompanyName">
+                <br>
+                <label>Kundenrabatt (%)</label>
+                <input type="number" id="editUserDiscount">
+                <br>
+                <label>Admin</label>
+                <input type="checkbox" id="editUserIsAdmin">
+                <h3>Zugewiesene Geräte</h3>
+                <table id="editUsersDevicesTable" width="100%"></table><br>
+                <button onclick=onSaveEditUser() class="buttonMain">Speichern</button>
+                <button onclick=onCancelEditUser() class="buttonMain">Abbrechen</button>
+            </dialog>
+            <dialog id="editCategoryDialog" class="shadow logRegDialog">
+                <button id="createDialogClose" onclick=onCancelEditCategory() class="fa-solid fa-xmark buttonClose"></button><br>
+                <h1>Kategorie bearbeiten</h1>
+                <label>Kategoriebezeichnung</label>
+                <br>
+                <input id="editCategoryName">
+                <h3>Eigenschaften</h3>
+                <table id="editCategoryPropertiesTable" width="100%"></table>
+                <button onclick=onAddNewPropertyToCategory()>Eigenschaft hinzufügen</button><br><br>
+                <button onclick=onSaveEditCategory() class="buttonMain">Speichern</button>
+                <button onclick=onCancelEditCategory() class="buttonMain">Abbrechen</button>
+            </dialog>
+        </main>
+        <footer></footer>
+    </body>
+    <script>
+        // Her you can call methodes 
+        
+    </script>
+</html>

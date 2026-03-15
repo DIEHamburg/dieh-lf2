@@ -6,20 +6,109 @@
     Objects
 */
 body {
-    background-color: #e3e3e3;
+    background-color: white;
 }
 header {
-    background-color: lightcoral;
+    background-color: white;
     color: whitesmoke;
+    box-shadow: 0 .7rem 1rem rgba(80, 19, 121, 0.315);
 }
 footer {
-    background-color: lightskyblue;
-    color: whitesmoke;
+    background-color: white;
+    color: black;
+    box-shadow: 0 -.2rem 0.8rem rgba(80, 19, 121, 0.315);
 }
 /* 
     Classes
 */
-
+.shadow{
+    box-shadow: 0 .7rem 1rem rgba(82, 20, 124, 0.315);
+}
+.shadowLow {
+    background-color: white;
+    box-shadow: 0 0.2rem 0.8rem rgba(80, 19, 121, 0.315);
+}
+.shadowLow:hover {
+    background-color: rgb(180, 167, 214, 0.144)
+}
+.logRegDiv {
+    background-color: white;
+}
+.inputLogReg {
+    background-color: transparent;
+}
+.selectMain {
+    background-color: transparent;
+}
+.buttonMain {
+    color: black;
+    background-color: transparent;
+}
+.buttonMain:hover {
+    color: #b4a7d6ff;
+}
+.buttonClose {
+    color: black;
+    background-color: transparent;
+}
+.buttonClose:hover {
+    color: #b4a7d6ff;
+}
+.buttonOverviewCreate{
+    color: black;
+    background-color: rgba(238, 238, 238, 0.945);
+}
+.buttonOverviewCreate:hover{
+    color: black;
+    background-color: #b4a7d6ff;
+}
+.newOrderBtn {
+    color: black;
+    background-color: white;
+}
+.ordersTile {
+    background-color: white;
+    border-radius: 12px;
+    box-shadow: 0 0.2rem 0.8rem rgba(80, 19, 121, 0.315);
+}
+.ordersTile:hover {
+    background-color: rgba(180, 167, 214, 0.144);
+}
+.buttonnShoppingCart {
+    color: black;
+    background-color: white;
+    box-shadow: 0 0.2rem 0.8rem rgba(80, 19, 121, 0.315);
+}
+.buttonnShoppingCart:hover {
+    color: black;
+    background-color: #b4a7d6ff;
+    box-shadow: 0 0.2rem 0.8rem rgba(80, 19, 121, 0.315);
+}
 /* 
     IDs
 */
+
+/* Header */
+#headerBar a{
+    color: rgb(0, 0, 0);
+}
+#optionSelect {
+    color: black;
+    background-color: rgba(238, 238, 238, 0.945);
+}
+#optionSelect:hover {
+    color: black;
+    background-color: #b4a7d6ff;
+}
+#optionSelect option {
+    color: black;
+    background-color: rgba(238, 238, 238, 0.945);
+}
+#contentOverviewTable button:hover {
+    color: #b4a7d6ff;
+}
+#buttonBestellen {
+    color: rgba(38, 10, 58, 0.932);
+    background-color: white;
+    box-shadow: 0 .2rem 0.5rem rgba(82, 20, 124, 0.315);
+}
