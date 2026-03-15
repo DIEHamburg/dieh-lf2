@@ -1,0 +1,17 @@
+node_modules
+.gitignore
+.env
+.prettierignore
+.editorconfig
+
+# images
+*.ico
+*.png
+*.jpg
+*.jpeg
+*.gif
+*.webp
+
+# prettier formats only new files for project presentation
+app/*
+service/*

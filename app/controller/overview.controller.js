@@ -818,6 +818,7 @@ function onSaveEditCategory () {
         });
     }
     window.diehEditCategoriesEditProperties = [];
+    window.diehEditCategoriesNewProperties = [];
 }
 
 function onChangeEditDeviceSPriceN () {

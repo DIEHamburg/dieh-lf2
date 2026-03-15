@@ -70,6 +70,7 @@ router.post('/login', (req, res, next) => {
                                 username: result[0].username,
                                 uuid: result[0].uuid,
                             },
+                            // This is very unsafe -> Use correct secrets in your projects
                             'SECRETKEY',
                             { expiresIn: '7d' }
                         );
@@ -307,7 +308,7 @@ router.get('/devices/:filter', userMiddleware.isLoggedIn, userMiddleware.isAdmin
         )
     // User or Admin can get devices for the :filter uuid
     } else {
-        db.query('SELECT g.geraetID, geraetName, g.kategorieID, kategorieName, hersteller, nettoVK, mwstVK, bruttoVK FROM usersGeraete AS ug LEFT JOIN geraete AS g ON ug.geraetID = g.geraetID LEFT JOIN kategorien AS k ON g.kategorieID = k.kategorieID WHERE ug.uuid = ? AND g.loeschkennzeichen = 0 ORDER BY geraetName ASC;',
+        db.query('SELECT g.geraetID, geraetName, g.kategorieID, kategorieName, hersteller, nettoVK, mwstVK, bruttoVK FROM usersgeraete AS ug LEFT JOIN geraete AS g ON ug.geraetID = g.geraetID LEFT JOIN kategorien AS k ON g.kategorieID = k.kategorieID WHERE ug.uuid = ? AND g.loeschkennzeichen = 0 ORDER BY geraetName ASC;',
             [req.params.filter],
             (err, result) => {
                 if (err) {
@@ -556,7 +557,7 @@ router.get('/categories/:filter', userMiddleware.isLoggedIn, userMiddleware.isAd
             message: 'Unzureichende Berechtigungen!',
         });
     } else if (req.params.filter === "personal") {
-        db.query('SELECT DISTINCT k.kategorieID, kategorieName FROM usersGeraete AS ug LEFT JOIN geraete AS g on ug.geraetID = g.geraetID LEFT JOIN kategorien AS k ON g.kategorieID = k.kategorieID WHERE k.loeschkennzeichen = 0 ORDER BY k.kategorieID ASC;',
+        db.query('SELECT DISTINCT k.kategorieID, kategorieName FROM usersgeraete AS ug LEFT JOIN geraete AS g on ug.geraetID = g.geraetID LEFT JOIN kategorien AS k ON g.kategorieID = k.kategorieID WHERE k.loeschkennzeichen = 0 ORDER BY k.kategorieID ASC;',
             [req.userData.uuid],
             (err, result) => {
                 if (err) {
@@ -1136,7 +1137,7 @@ router.post('/usersgeraete', userMiddleware.isLoggedIn, userMiddleware.isAdmin, 
             message: 'Unzureichende Berechtigungen!',
         });
     } else {
-        db.query('SELECT usersGeraeteID FROM usersGeraete WHERE geraetID = ? AND uuid = ? LIMIT 1;',
+        db.query('SELECT usersGeraeteID FROM usersgeraete WHERE geraetID = ? AND uuid = ? LIMIT 1;',
             [req.body.geraetID, req.body.uuid],
             (err, result) => {
                 if (err) {
@@ -1144,7 +1145,7 @@ router.post('/usersgeraete', userMiddleware.isLoggedIn, userMiddleware.isAdmin, 
                         message: err.sqlMessage,
                     });
                 } else if (result.length === 0) {
-                    db.query("INSERT INTO usersGeraete (geraetID, uuid) VALUES (?, ?)",
+                    db.query("INSERT INTO usersgeraete (geraetID, uuid) VALUES (?, ?)",
                         [req.body.geraetID, req.body.uuid],
                         (CreateErr, CreateResult) => {
                             if (CreateErr) {
@@ -1152,7 +1153,7 @@ router.post('/usersgeraete', userMiddleware.isLoggedIn, userMiddleware.isAdmin, 
                                     message: CreateErr.sqlMessage,
                                 });
                             } else {
-                                db.query('SELECT usersGeraeteID, geraetID, uuid FROM usersGeraete WHERE usersGeraeteID = @@IDENTITY LIMIT 1;',
+                                db.query('SELECT usersGeraeteID, geraetID, uuid FROM usersgeraete WHERE usersGeraeteID = @@IDENTITY LIMIT 1;',
                                     (CreateErr2, CreateResult2) => {
                                         if (CreateErr2) {
                                             return res.status(400).send({
@@ -1174,7 +1175,7 @@ router.post('/usersgeraete', userMiddleware.isLoggedIn, userMiddleware.isAdmin, 
                         }
                     );
                 } else {
-                    db.query('UPDATE usersGeraete SET geraetID = ?, uuid = ? WHERE usersGeraeteID = ?;',
+                    db.query('UPDATE usersgeraete SET geraetID = ?, uuid = ? WHERE usersGeraeteID = ?;',
                         [req.body.geraetID, req.body.uuid, result[0].usersGeraeteID],
                         (UpdateError, UpdateResult) => {
                             if (UpdateError) {
@@ -1182,7 +1183,7 @@ router.post('/usersgeraete', userMiddleware.isLoggedIn, userMiddleware.isAdmin, 
                                     message: UpdateError.sqlMessage,
                                 });
                             } else {
-                                db.query('SELECT usersGeraeteID, geraetID, uuid FROM usersGeraete WHERE usersGeraeteID = ? LIMIT 1;',
+                                db.query('SELECT usersGeraeteID, geraetID, uuid FROM usersgeraete WHERE usersGeraeteID = ? LIMIT 1;',
                                     [result[0].usersGeraeteID],
                                     (errT, resultT) => {
                                         if (errT) {
@@ -1213,7 +1214,7 @@ router.post('/usersgeraete', userMiddleware.isLoggedIn, userMiddleware.isAdmin, 
 
 router.delete('/usersgeraete/:geraetID/:uuid', userMiddleware.isLoggedIn, userMiddleware.isAdmin, (req, res, next) => {
     if (res.isAdmin) {
-        db.query('SELECT usersGeraeteID FROM usersGeraete WHERE geraetID = ? AND uuid = ? LIMIT 1;',
+        db.query('SELECT usersGeraeteID FROM usersgeraete WHERE geraetID = ? AND uuid = ? LIMIT 1;',
             [req.params.geraetID, req.params.uuid],
             (err, result) => {
                 if (err) {
@@ -1225,7 +1226,7 @@ router.delete('/usersgeraete/:geraetID/:uuid', userMiddleware.isLoggedIn, userMi
                         message: 'Kein Wert gefunden.',
                     });
                 }
-                db.query('DELETE FROM usersGeraete WHERE usersGeraeteID = ?;',
+                db.query('DELETE FROM usersgeraete WHERE usersGeraeteID = ?;',
                     [result[0].usersGeraeteID],
                     (delError, delResult) => {
                         if (delError) {
@@ -1321,7 +1322,7 @@ router.get('/order/:id', userMiddleware.isLoggedIn, userMiddleware.isAdmin, (req
                                 Oresult[0].geraete.forEach(oelement => {
                                     oelement.properties = [];
                                 });
-                                db.query('SELECT g.geraetID, geraetName, g.kategorieID, kategorieName, hersteller, nettoEK, nettoVK, mwstVK, bruttoVK FROM usersGeraete AS ug LEFT JOIN geraete AS g ON g.geraetID = ug.geraetID LEFT JOIN kategorien AS k ON g.kategorieID = k.kategorieID WHERE uuid = ? AND g.loeschkennzeichen = 0 ORDER BY kategorieName;',
+                                db.query('SELECT g.geraetID, geraetName, g.kategorieID, kategorieName, hersteller, nettoEK, nettoVK, mwstVK, bruttoVK FROM usersgeraete AS ug LEFT JOIN geraete AS g ON g.geraetID = ug.geraetID LEFT JOIN kategorien AS k ON g.kategorieID = k.kategorieID WHERE uuid = ? AND g.loeschkennzeichen = 0 ORDER BY kategorieName;',
                                     [Oresult[0].uuid],
                                     (errU, resultU) => {
                                         if (errU) {
@@ -1384,7 +1385,7 @@ router.get('/order/:id', userMiddleware.isLoggedIn, userMiddleware.isAdmin, (req
                                                 });
                                             } else {
                                                 Oresult[0].geraete[Oi].properties = resultT;
-                                                db.query('SELECT g.geraetID, geraetName, g.kategorieID, kategorieName, hersteller, nettoEK, nettoVK, mwstVK, bruttoVK FROM usersGeraete AS ug LEFT JOIN geraete AS g ON g.geraetID = ug.geraetID LEFT JOIN kategorien AS k ON g.kategorieID = k.kategorieID WHERE uuid = ? AND g.loeschkennzeichen = 0 ORDER BY kategorieName;',
+                                                db.query('SELECT g.geraetID, geraetName, g.kategorieID, kategorieName, hersteller, nettoEK, nettoVK, mwstVK, bruttoVK FROM usersgeraete AS ug LEFT JOIN geraete AS g ON g.geraetID = ug.geraetID LEFT JOIN kategorien AS k ON g.kategorieID = k.kategorieID WHERE uuid = ? AND g.loeschkennzeichen = 0 ORDER BY kategorieName;',
                                                     [Oresult[0].uuid],
                                                     (errU, resultU) => {
                                                         if (errU) {
@@ -1660,7 +1661,7 @@ router.post('/posten', userMiddleware.isLoggedIn, userMiddleware.isAdmin, (req, 
 
 router.delete('/posten/:geraetID/:orderID', userMiddleware.isLoggedIn, userMiddleware.isAdmin, (req, res, next) => {
     if (res.isAdmin) {
-        db.query('SELECT usersGeraeteID FROM usersGeraete WHERE geraetID = ? AND uuid = ? LIMIT 1;',
+        db.query('SELECT usersGeraeteID FROM usersgeraete WHERE geraetID = ? AND uuid = ? LIMIT 1;',
             [req.params.geraetID, req.params.uuid],
             (err, result) => {
                 if (err) {
@@ -1672,7 +1673,7 @@ router.delete('/posten/:geraetID/:orderID', userMiddleware.isLoggedIn, userMiddl
                         message: 'Kein Wert gefunden.',
                     });
                 }
-                db.query('DELETE FROM usersGeraete WHERE usersGeraeteID = ?;',
+                db.query('DELETE FROM usersgeraete WHERE usersGeraeteID = ?;',
                     [result[0].usersGeraeteID],
                     (delError, delResult) => {
                         if (delError) {
